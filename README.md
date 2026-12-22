@@ -162,11 +162,11 @@ console.log(naruto)
     "Tmdb_Season": 20479
   },
   "Missings_Id": {
-    "Anilist_Id": "22747, 22748, ...",
-    "MyAnimeList_Id": "15, 42, ...",
-    "Type": "102, 504, ...",
-    "Tvdb_Season": "3, 9, ...",
-    "Tmdb_Season": "4, 12, ..."
+    "Anilist_Id": "22747-22750, 22755, ...",
+    "MyAnimeList_Id": "15, 42-45, ...",
+    "Type": "102, 504-506, ...",
+    "Tvdb_Season": "3, 9-12, ...",
+    "Tmdb_Season": "4-7, 12, ..."
   }
 }
 ```

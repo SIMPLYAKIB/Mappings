@@ -16,7 +16,8 @@ export const RAW_TRACKS_URL = `https://raw.githubusercontent.com/${RAW_REPO}/${R
 export const SOURCES = {
     anibridge: 'https://github.com/anibridge/anibridge-mappings/releases/latest/download/mappings.json',
     fribb: 'https://raw.githubusercontent.com/Fribb/anime-lists/master/anime-list-full.json',
-    animeapi: 'https://raw.githubusercontent.com/nattadasu/animeApi/refs/heads/v3/database/animeapi.json'
+    animeapi: 'https://raw.githubusercontent.com/nattadasu/animeApi/refs/heads/v3/database/animeapi.json',
+    arm: 'https://raw.githubusercontent.com/kawaiioverflow/arm/refs/heads/master/arm.json'
 }
 
 const UNIQUE_ID_KEYS = [
@@ -518,6 +519,20 @@ export function processAnimeApiMappings(store, apiList) {
         if (!hasAnyId) continue
 
         store.merge(candidate)
+    }
+}
+
+export function processArmMappings(store, armList) {
+    if (!Array.isArray(armList)) return
+
+    for (const item of armList) {
+        const candidate = createEmptyRecord()
+        candidate.Anilist_Id = toPositiveInt(item.anilist_id)
+        candidate.MyAnimeList_Id = toPositiveInt(item.mal_id)
+
+        if (candidate.Anilist_Id === null && candidate.MyAnimeList_Id === null) continue
+
+        store.merge(candidate, { matchKeys: ['Anilist_Id', 'MyAnimeList_Id'] })
     }
 }
 
@@ -1256,10 +1271,11 @@ export async function runMappingsWorker() {
     ])
     console.log(`Loaded ${previousEntries.length} existing entries for cache & comparison.`)
 
-    const [anibridgeData, fribbData, animeApiData] = await Promise.all([
+    const [anibridgeData, fribbData, animeApiData, armData] = await Promise.all([
         fetchSourceJson('AniBridge', SOURCES.anibridge),
         fetchSourceJson('Fribb anime-lists', SOURCES.fribb),
-        fetchSourceJson('AnimeAPI', SOURCES.animeapi)
+        fetchSourceJson('AnimeAPI', SOURCES.animeapi),
+        fetchSourceJson('ARM', SOURCES.arm)
     ])
 
     const store = new MappingStore()
@@ -1275,6 +1291,10 @@ export async function runMappingsWorker() {
     console.log('Step 3: Merging AnimeAPI...')
     processAnimeApiMappings(store, animeApiData)
     console.log(`Entries after AnimeAPI: ${store.entries.length}`)
+
+    console.log('Step 4: Merging ARM (AniList & MAL IDs only)...')
+    processArmMappings(store, armData)
+    console.log(`Entries after ARM: ${store.entries.length}`)
 
     const cacheHits = applyCachedTypes(store.entries, cachedTypeIndexes)
     console.log(`Applied cached formats from mappings.json: ${cacheHits} entries skipped API lookup.`)
