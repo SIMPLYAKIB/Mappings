@@ -532,7 +532,7 @@ async function loadExistingMappings(filePath = MAPPINGS_PATH) {
         }
     }
 
-    if (!Array.isArray(raw)) {
+    if (!Array.isArray(raw) && process.env.GITHUB_ACTIONS !== 'true') {
         try {
             console.log(`Checking existing mappings from raw URL ${RAW_MAPPINGS_URL}...`)
             const res = await fetch(RAW_MAPPINGS_URL)
@@ -554,11 +554,17 @@ async function loadExistingMappings(filePath = MAPPINGS_PATH) {
     for (const entry of previousEntries) {
         const normalizedType = normalizeType(entry.Type)
         if (!normalizedType) continue
+        const cachedItem = {
+            type: normalizedType,
+            al: entry.Anilist_Id ?? null,
+            mal: entry.MyAnimeList_Id ?? null
+        }
         for (const key of UNIQUE_ID_KEYS) {
             const val = entry[key]
-            if (val !== null && val !== undefined && !cachedTypeIndexes.get(key).has(val)) {
-                cachedTypeIndexes.get(key).set(val, normalizedType)
-            }
+            if (val === null || val === undefined) continue
+            const map = cachedTypeIndexes.get(key)
+            if (!map.has(val)) map.set(val, [])
+            map.get(val).push(cachedItem)
         }
     }
 
@@ -570,14 +576,16 @@ async function loadExistingTracks(filePath = TRACKS_PATH) {
         try {
             return JSON.parse(fs.readFileSync(filePath, 'utf8'))
         } catch {
-            // Fall through to raw URL check
+            // Fall through if unreadable
         }
     }
-    try {
-        const res = await fetch(RAW_TRACKS_URL)
-        if (res.ok) return await res.json()
-    } catch {
-        // Ignore if not available yet
+    if (process.env.GITHUB_ACTIONS !== 'true') {
+        try {
+            const res = await fetch(RAW_TRACKS_URL)
+            if (res.ok) return await res.json()
+        } catch {
+            // Ignore if not available yet
+        }
     }
     return null
 }
@@ -589,9 +597,15 @@ function applyCachedTypes(entries, cachedTypeIndexes) {
         for (const key of UNIQUE_ID_KEYS) {
             const val = entry[key]
             if (val === null || val === undefined) continue
-            const cachedType = cachedTypeIndexes.get(key)?.get(val)
-            if (cachedType) {
-                entry.Type = cachedType
+            const candidates = cachedTypeIndexes.get(key)?.get(val)
+            if (!candidates) continue
+            const match = candidates.find(c => {
+                if (entry.Anilist_Id !== null && c.al !== null && entry.Anilist_Id !== c.al) return false
+                if (entry.MyAnimeList_Id !== null && c.mal !== null && entry.MyAnimeList_Id !== c.mal) return false
+                return true
+            })
+            if (match) {
+                entry.Type = match.type
                 cacheHits++
                 break
             }
@@ -905,6 +919,26 @@ const TRACK_ID_FIELDS = [
     'AnimeCountdown_Id'
 ]
 
+export function compressIdRanges(ids) {
+    if (!ids || ids.length === 0) return null
+    const sorted = [...new Set(ids)].sort((a, b) => a - b)
+    const parts = []
+    let start = sorted[0]
+    let end = sorted[0]
+
+    for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i] === end + 1) {
+            end = sorted[i]
+        } else {
+            parts.push(start === end ? String(start) : `${start}-${end}`)
+            start = sorted[i]
+            end = sorted[i]
+        }
+    }
+    parts.push(start === end ? String(start) : `${start}-${end}`)
+    return parts.join(', ')
+}
+
 export function buildTracksStats(entries) {
     const entryCounts = {
         Total: entries.length
@@ -978,7 +1012,7 @@ export function buildTracksStats(entries) {
 
     const missingsId = {}
     for (const [key, ids] of Object.entries(missingIdLists)) {
-        missingsId[key] = ids.length > 0 ? ids.join(', ') : null
+        missingsId[key] = compressIdRanges(ids)
     }
 
     return {
@@ -1028,6 +1062,22 @@ function canonicalizeEntryForCompare(entry) {
     return base
 }
 
+const MATCH_WEIGHTS = [
+    ['Anilist_Id', 1000],
+    ['MyAnimeList_Id', 1000],
+    ['AniDb_Id', 100],
+    ['Kitsu_Id', 100],
+    ['Simkl_Id', 100],
+    ['AniSearch_Id', 100],
+    ['LiveChart_Id', 100],
+    ['AnimePlanet_Id', 100],
+    ['AnimeNewsNetwork_Id', 100],
+    ['AnimeCountdown_Id', 100],
+    ['Tmdb_Id', 20],
+    ['Tvdb_Id', 20],
+    ['Imdb_Id', 20]
+]
+
 export function reconcileWithExisting(freshEntries, previousEntries) {
     if (!previousEntries || previousEntries.length === 0) {
         return {
@@ -1039,58 +1089,134 @@ export function reconcileWithExisting(freshEntries, previousEntries) {
         }
     }
 
-    const oldIndexes = new Map(UNIQUE_ID_KEYS.map(key => [key, new Map()]))
     let maxId = 0
+    const oldExactBuckets = new Map()
+    const oldSignatures = new Array(previousEntries.length)
 
     for (let i = 0; i < previousEntries.length; i++) {
         const oldEntry = previousEntries[i]
         const numericId = Number(oldEntry.Id)
         if (Number.isInteger(numericId) && numericId > maxId) maxId = numericId
 
-        for (const key of UNIQUE_ID_KEYS) {
-            const val = oldEntry[key]
-            if (val !== null && val !== undefined && !oldIndexes.get(key).has(val)) {
-                oldIndexes.get(key).set(val, i)
+        const sig = JSON.stringify(canonicalizeEntryForCompare(oldEntry))
+        oldSignatures[i] = sig
+        if (!oldExactBuckets.has(sig)) oldExactBuckets.set(sig, [])
+        oldExactBuckets.get(sig).push(i)
+    }
+
+    const matchedOldIndices = new Set()
+    const matchedFreshToOld = new Map()
+
+    // Stage 1: Exact whole-entry match first (ignoring Id).
+    // Guarantees zero false diffs for unchanged entries, even when multiple entries share an ID.
+    for (let fIdx = 0; fIdx < freshEntries.length; fIdx++) {
+        const freshSig = JSON.stringify(canonicalizeEntryForCompare(freshEntries[fIdx]))
+        const bucket = oldExactBuckets.get(freshSig)
+        if (!bucket) continue
+
+        while (bucket.length > 0) {
+            const candidateOldIdx = bucket.shift()
+            if (!matchedOldIndices.has(candidateOldIdx)) {
+                matchedOldIndices.add(candidateOldIdx)
+                matchedFreshToOld.set(fIdx, { oldIdx: candidateOldIdx, isSame: true })
+                break
             }
         }
     }
 
-    const matchedOldIndices = new Set()
+    // Stage 2: Match remaining changed entries by multi-value ID indexes (preserving permanent Id).
+    const unmatchedFreshIndices = []
+    for (let fIdx = 0; fIdx < freshEntries.length; fIdx++) {
+        if (!matchedFreshToOld.has(fIdx)) unmatchedFreshIndices.push(fIdx)
+    }
+
+    if (unmatchedFreshIndices.length > 0 && matchedOldIndices.size < previousEntries.length) {
+        const oldMultiIndexes = new Map(MATCH_WEIGHTS.map(([key]) => [key, new Map()]))
+
+        for (let i = 0; i < previousEntries.length; i++) {
+            if (matchedOldIndices.has(i)) continue
+            const oldEntry = previousEntries[i]
+            for (const [key] of MATCH_WEIGHTS) {
+                const val = oldEntry[key]
+                if (val === null || val === undefined) continue
+                const map = oldMultiIndexes.get(key)
+                if (!map.has(val)) map.set(val, [])
+                map.get(val).push(i)
+            }
+        }
+
+        const hasIdConflict = (oldEntry, newEntry) => {
+            if (newEntry.Anilist_Id !== null && oldEntry.Anilist_Id != null && newEntry.Anilist_Id !== oldEntry.Anilist_Id) {
+                return true
+            }
+            if (newEntry.MyAnimeList_Id !== null && oldEntry.MyAnimeList_Id != null && newEntry.MyAnimeList_Id !== oldEntry.MyAnimeList_Id) {
+                return true
+            }
+            return false
+        }
+
+        const candidatePairs = []
+        for (const fIdx of unmatchedFreshIndices) {
+            const fresh = freshEntries[fIdx]
+            const seenOldForFresh = new Set()
+
+            for (const [key] of MATCH_WEIGHTS) {
+                const val = fresh[key]
+                if (val === null || val === undefined) continue
+                const oldList = oldMultiIndexes.get(key).get(val)
+                if (!oldList) continue
+
+                for (const oldIdx of oldList) {
+                    if (seenOldForFresh.has(oldIdx)) continue
+                    seenOldForFresh.add(oldIdx)
+
+                    const oldEntry = previousEntries[oldIdx]
+                    if (hasIdConflict(oldEntry, fresh)) continue
+
+                    let score = 0
+                    for (const [wKey, weight] of MATCH_WEIGHTS) {
+                        if (fresh[wKey] !== null && fresh[wKey] !== undefined && fresh[wKey] === oldEntry[wKey]) {
+                            score += weight
+                        }
+                    }
+                    if (fresh.Type !== null && fresh.Type === oldEntry.Type) {
+                        score += 5
+                    }
+
+                    if (score > 0) {
+                        candidatePairs.push({ fIdx, oldIdx, score, oldId: Number(oldEntry.Id) || 0 })
+                    }
+                }
+            }
+        }
+
+        candidatePairs.sort((a, b) =>
+            b.score - a.score ||
+            a.oldId - b.oldId ||
+            a.fIdx - b.fIdx
+        )
+
+        for (const pair of candidatePairs) {
+            if (matchedFreshToOld.has(pair.fIdx) || matchedOldIndices.has(pair.oldIdx)) continue
+            matchedFreshToOld.set(pair.fIdx, { oldIdx: pair.oldIdx, isSame: false })
+            matchedOldIndices.add(pair.oldIdx)
+        }
+    }
+
     const reconciled = []
     let added = 0
     let updated = 0
 
-    const hasIdConflict = (oldEntry, newEntry) => {
-        if (newEntry.Anilist_Id !== null && oldEntry.Anilist_Id != null && newEntry.Anilist_Id !== oldEntry.Anilist_Id) {
-            return true
-        }
-        if (newEntry.MyAnimeList_Id !== null && oldEntry.MyAnimeList_Id != null && newEntry.MyAnimeList_Id !== oldEntry.MyAnimeList_Id) {
-            return true
-        }
-        return false
-    }
+    for (let fIdx = 0; fIdx < freshEntries.length; fIdx++) {
+        const fresh = freshEntries[fIdx]
+        const match = matchedFreshToOld.get(fIdx)
 
-    for (const fresh of freshEntries) {
-        let matchedIdx = null
-        for (const key of UNIQUE_ID_KEYS) {
-            const val = fresh[key]
-            if (val === null || val === undefined) continue
-            const idx = oldIndexes.get(key).get(val)
-            if (idx !== undefined && !matchedOldIndices.has(idx) && !hasIdConflict(previousEntries[idx], fresh)) {
-                matchedIdx = idx
-                break
-            }
-        }
-
-        if (matchedIdx !== null) {
-            matchedOldIndices.add(matchedIdx)
-            const oldEntry = previousEntries[matchedIdx]
-            const isSame = JSON.stringify(canonicalizeEntryForCompare(oldEntry)) === JSON.stringify(canonicalizeEntryForCompare(fresh))
-
-            if (isSame) {
+        if (match) {
+            const oldEntry = previousEntries[match.oldIdx]
+            if (match.isSame) {
                 reconciled.push(oldEntry)
             } else {
-                // Replace the entire entry with the fresh data while keeping its existing Id
+                // Replace the entire entry with fresh data while keeping only its permanent Id
                 reconciled.push({ ...fresh, Id: oldEntry.Id })
                 updated++
             }
