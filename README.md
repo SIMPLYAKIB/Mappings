@@ -118,8 +118,8 @@ Fork `SIMPLYAKIB/Mappings` to your GitHub account. You **must** keep the `LICENS
 1. Go to [MyAnimeList API Settings](https://myanimelist.net/apiconfig) and create an app to get a **Client ID**.
 2. In your GitHub repository, go to **Settings → Secrets and variables → Actions → New repository secret**.
 3. Add:
-   - **`MYANIMELIST_ID`** *(Required)* — Your MyAnimeList API v2 Client ID (`X-MAL-CLIENT-ID`).
-   - **`ANILIST_ID`** *(Optional)* — Optional AniList client/credential variable if you choose to provide one.
+   - **`MYANIMELIST_TOKEN`** *(Required)* — Your MyAnimeList API v2 Client ID (`X-MAL-CLIENT-ID`) or Bearer token.
+   - **`ANILIST_TOKEN`** *(Optional)* — Optional AniList API token if you choose to provide one.
 
 ### 3. Set Up External Dispatch (Every 4 Hours)
 The `.github/workflows/update-mappings.yaml` workflow uses `workflow_dispatch` so you can trigger it reliably every **4 hours** using an external cron service like **[cron-job.org](https://cron-job.org)** (free).
@@ -162,7 +162,7 @@ The `.github/workflows/update-mappings.yaml` workflow uses `workflow_dispatch` s
 
 ```bash
 pnpm install
-MYANIMELIST_ID=your_mal_client_id pnpm run update-mappings
+MYANIMELIST_TOKEN=your_mal_token pnpm run update-mappings
 ```
 
 To serve `data/mappings.json` locally on port `3000`:

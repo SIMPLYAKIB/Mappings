@@ -614,9 +614,13 @@ async function fetchAnilistFormats(anilistIds) {
             try {
                 const res = await limiter.schedule(async () => {
                     if (pausePromise) await pausePromise
+                    const anilistToken = process.env.ANILIST_TOKEN?.trim()
                     const headers = {
                         'Content-Type': 'application/json',
                         Accept: 'application/json'
+                    }
+                    if (anilistToken && anilistToken.length > 20) {
+                        headers.Authorization = `Bearer ${anilistToken}`
                     }
                     return fetch('https://graphql.anilist.co', {
                         method: 'POST',
@@ -673,13 +677,17 @@ async function fetchAnilistFormats(anilistIds) {
     return formatById
 }
 
-async function fetchMalSingle(malId, clientId, maxRetries = 4) {
+async function fetchMalSingle(malId, malToken, maxRetries = 4) {
+    const authHeaders = (malToken.includes('.') || malToken.length > 64)
+        ? { Authorization: `Bearer ${malToken}` }
+        : { 'X-MAL-CLIENT-ID': malToken }
+
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
         try {
             const res = await fetch(`https://api.myanimelist.net/v2/anime/${malId}?fields=media_type`, {
                 method: 'GET',
                 headers: {
-                    'X-MAL-CLIENT-ID': clientId,
+                    ...authHeaders,
                     Accept: 'application/json'
                 }
             })
@@ -714,12 +722,12 @@ async function fetchMalSingle(malId, clientId, maxRetries = 4) {
     return { status: 0, type: null }
 }
 
-async function fetchMalFormats(malIds, clientId) {
+async function fetchMalFormats(malIds, malToken) {
     const formatById = new Map()
     if (!malIds.length) return formatById
 
-    if (!clientId) {
-        console.error('Error: MYANIMELIST_ID environment variable is required for MyAnimeList format lookups.')
+    if (!malToken) {
+        console.error('Error: MYANIMELIST_TOKEN environment variable is required for MyAnimeList format lookups.')
         process.exit(1)
     }
 
@@ -747,13 +755,13 @@ async function fetchMalFormats(malIds, clientId) {
 
         const chunk = malIds.slice(i, i + chunkSize)
         const startedAt = Date.now()
-        const results = await Promise.all(chunk.map(id => fetchMalSingle(id, clientId)))
+        const results = await Promise.all(chunk.map(id => fetchMalSingle(id, malToken)))
         windowCount += chunk.length
 
         for (let j = 0; j < chunk.length; j++) {
             const res = results[j]
             if (res.status === 401 || res.status === 403) {
-                console.error(`(MAL) Authentication error (${res.status}). Verify your MYANIMELIST_ID secret.`)
+                console.error(`(MAL) Authentication error (${res.status}). Verify your MYANIMELIST_TOKEN secret.`)
                 process.exit(1)
             }
             if (res.type) {
@@ -904,8 +912,8 @@ export async function runMappingsWorker() {
     )]
 
     if (malNeeded.length > 0) {
-        const malClientId = process.env.MYANIMELIST_ID
-        const malFormats = await fetchMalFormats(malNeeded, malClientId)
+        const malToken = process.env.MYANIMELIST_TOKEN?.trim()
+        const malFormats = await fetchMalFormats(malNeeded, malToken)
         for (const entry of store.entries) {
             if (entry.Type === null && entry.MyAnimeList_Id !== null) {
                 const found = malFormats.get(entry.MyAnimeList_Id)

@@ -35,8 +35,8 @@ jobs:
 
       - name: Build and update anime mappings
         env:
-          MYANIMELIST_ID: ${{ secrets.MYANIMELIST_ID }}
-          ANILIST_ID: ${{ secrets.ANILIST_ID }}
+          MYANIMELIST_TOKEN: ${{ secrets.MYANIMELIST_TOKEN }}
+          ANILIST_TOKEN: ${{ secrets.ANILIST_TOKEN }}
         run: pnpm run update-mappings
         timeout-minutes: 18
 
