@@ -96,4 +96,3 @@ jobs:
           '
         env:
           RAW_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/data/tracks.json
-
