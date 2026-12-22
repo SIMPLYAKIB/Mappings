@@ -1,0 +1,71 @@
+name: Update Mappings
+
+on:
+  workflow_dispatch:  # Triggered manually or by an external cron service (e.g. cron-job.org every 4 hours).
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-mappings
+  cancel-in-progress: false
+
+jobs:
+  update-mappings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        run: pnpm install
+        timeout-minutes: 1
+
+      - name: Build and update anime mappings
+        env:
+          MYANIMELIST_ID: ${{ secrets.MYANIMELIST_ID }}
+          ANILIST_ID: ${{ secrets.ANILIST_ID }}
+        run: pnpm run update-mappings
+        timeout-minutes: 18
+
+      - name: Commit and push mappings.json
+        timeout-minutes: 2
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+
+          if [ ! -f ./data/mappings.json ]; then
+            echo "data/mappings.json not found, skipping commit."
+            exit 0
+          fi
+
+          git add './data/mappings.json'
+          if git diff --cached --quiet; then
+            echo "No changes to data/mappings.json, skipping commit."
+            exit 0
+          fi
+
+          title="Updated Anime Mappings"
+          if [ -f changes.txt ] && [ -s changes.txt ]; then
+            git commit -m "$title" -m "$(cat changes.txt)"
+          else
+            git commit -m "$title"
+          fi
+
+          for i in 1 2 3; do
+            git pull --rebase && git push && break
+            echo "Push attempt $i failed, retrying in 5s..."
+            sleep 5
+          done
