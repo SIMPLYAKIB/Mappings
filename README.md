@@ -11,11 +11,12 @@ The worker fetches and merges these sources in order (each source fills only mis
 1. **[AniBridge Mappings](https://github.com/anibridge/anibridge-mappings)** (`mappings.json` latest release) — Primary IDs (`AniList`, `MAL`, `AniDB`, `IMDb`, `TMDB`, `TVDB`) and exact TVDB/TMDB season episode ranges (`start` / `end`).
 2. **[Fribb Anime Lists](https://github.com/Fribb/anime-lists)** (`anime-list-full.json`) — Fills missing IDs (`Kitsu`, `Simkl`, `Anime-Planet`, `AniSearch`, `LiveChart`, `AnimeNewsNetwork`, `AnimeCountdown`, etc.), `Type`, and season/episode-offset ranges (`Tvdb_Season` / `Tmdb_Season`).
 3. **[nattadasu AnimeAPI](https://github.com/nattadasu/animeApi)** (`animeapi.json`) — Fills remaining missing IDs and creates entries for any additional anime not yet present.
-4. **Format Lookup Fallback (Cached)**:
+4. **[kawaiioverflow ARM](https://github.com/kawaiioverflow/arm)** (`arm.json`) — Fills remaining missing `Anilist_Id` and `MyAnimeList_Id` values (and creates entries for any missing AniList/MAL anime).
+5. **Format Lookup Fallback (Cached)**:
    - Checks the existing `data/mappings.json` (or raw GitHub URL fallback) first and **skips** API lookups for any entry that already has a `Type`.
    - **[AniList GraphQL API](https://anilist.co)** — Resolves missing `Type` in batches of 50 IDs (up to 30 requests/minute with smart rate-limit handling).
    - **[MyAnimeList API v2](https://myanimelist.net)** — Resolves any remaining missing `Type` at 5 parallel lookups every 2 seconds within a 1-minute window.
-5. **Whole-Entry Update & Tracks Report**:
+6. **Whole-Entry Update & Tracks Report**:
    - Compares every anime entry across all fields (IDs, `Type`, `Tvdb_Season`, `Tmdb_Season`). If even a single field changed, the whole entry is replaced with the fresh data (keeping its permanent `Id`) and `lastUpdated` is updated.
    - Generates `data/tracks.json` with `Entry`, `Missing_Entry`, and `Missings_Id` (using our permanent `Id` numbers, without `lastUpdated`).
 
@@ -240,7 +241,7 @@ pnpm start
 ## Credits
 
 - **Creator & Maintainer:** **SIMPLYAKIB**
-- **Data Sources:** [AniBridge Mappings](https://github.com/anibridge/anibridge-mappings), [Fribb Anime Lists](https://github.com/Fribb/anime-lists), [nattadasu AnimeAPI](https://github.com/nattadasu/animeApi), [AniList](https://anilist.co), and [MyAnimeList](https://myanimelist.net)
+- **Data Sources:** [AniBridge Mappings](https://github.com/anibridge/anibridge-mappings), [Fribb Anime Lists](https://github.com/Fribb/anime-lists), [nattadasu AnimeAPI](https://github.com/nattadasu/animeApi), [kawaiioverflow ARM](https://github.com/kawaiioverflow/arm), [AniList](https://anilist.co), and [MyAnimeList](https://myanimelist.net)
 
 ---
 
