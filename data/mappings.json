@@ -502914,7 +502914,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": 38880,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -503857,7 +503857,7 @@
     "LiveChart_Id": 13844,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -503919,7 +503919,7 @@
     "LiveChart_Id": 13849,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -504109,7 +504109,7 @@
     "LiveChart_Id": 13860,
     "AnimeNewsNetwork_Id": 40645,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Special",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -505071,7 +505071,7 @@
     "LiveChart_Id": 13891,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Special",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -506055,7 +506055,7 @@
     "LiveChart_Id": 13956,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -506602,7 +506602,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": 41661,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -677926,7 +677926,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Special",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -679308,7 +679308,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Special",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -694200,7 +694200,7 @@
     "LiveChart_Id": 13966,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Special",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -695044,7 +695044,7 @@
     "LiveChart_Id": 13979,
     "AnimeNewsNetwork_Id": 41668,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -695355,7 +695355,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -695413,7 +695413,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -695442,7 +695442,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -695471,14 +695471,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
-    "Tvdb_Season": {
-      "0": {
-        "start": 2,
-        "end": 2
-      }
-    },
-    "Tmdb_Season": null
+    "Type": "Movie"
   },
   {
     "Id": 32869,
@@ -695495,14 +695488,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
-    "Tvdb_Season": {
-      "1": {
-        "start": 1,
-        "end": 1
-      }
-    },
-    "Tmdb_Season": null
+    "Type": "Movie"
   },
   {
     "Id": 32870,
@@ -695548,7 +695534,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -695577,7 +695563,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 41,
@@ -695606,7 +695592,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -695635,7 +695621,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "3": {
         "start": 1,
@@ -695664,7 +695650,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -695688,7 +695674,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -695707,7 +695693,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "2": {
         "start": 1,
@@ -695736,7 +695722,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -695765,19 +695751,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
-    "Tvdb_Season": {
-      "0": {
-        "start": 11,
-        "end": 11
-      }
-    },
-    "Tmdb_Season": {
-      "0": {
-        "start": 11,
-        "end": 11
-      }
-    }
+    "Type": "Movie"
   },
   {
     "Id": 32880,
@@ -695794,7 +695768,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "2": {
         "start": 1,
@@ -695823,7 +695797,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -695852,7 +695826,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "2": {
         "start": 1,
@@ -695876,7 +695850,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -695906,7 +695880,7 @@
     "AniDb_Id": 1150,
     "Kitsu_Id": null,
     "Tmdb_Id": 98299,
-    "Tvdb_Id": 72241,
+    "Tvdb_Id": 31848,
     "Imdb_Id": "tt1291055",
     "Simkl_Id": null,
     "AnimePlanet_Id": null,
@@ -695914,14 +695888,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
-    "Tvdb_Season": {
-      "0": {
-        "start": 3,
-        "end": 3
-      }
-    },
-    "Tmdb_Season": null
+    "Type": "Movie"
   },
   {
     "Id": 32886,
@@ -695974,7 +695941,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -696003,7 +695970,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -696032,7 +695999,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -696061,7 +696028,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -696119,7 +696086,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "2": {
         "start": 1,
@@ -696148,7 +696115,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -696177,7 +696144,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -696206,7 +696173,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 32,
@@ -696254,7 +696221,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -696278,8 +696245,8 @@
     "MyAnimeList_Id": null,
     "AniDb_Id": 2631,
     "Kitsu_Id": null,
-    "Tmdb_Id": 13411,
-    "Tvdb_Id": 261562,
+    "Tmdb_Id": 280725,
+    "Tvdb_Id": 241606,
     "Imdb_Id": "tt0189171",
     "Simkl_Id": null,
     "AnimePlanet_Id": null,
@@ -696287,19 +696254,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
-    "Tvdb_Season": {
-      "0": {
-        "start": 1,
-        "end": 1
-      }
-    },
-    "Tmdb_Season": {
-      "0": {
-        "start": 1,
-        "end": 1
-      }
-    }
+    "Type": "Movie"
   },
   {
     "Id": 32900,
@@ -696350,8 +696305,8 @@
     "MyAnimeList_Id": null,
     "AniDb_Id": 2972,
     "Kitsu_Id": null,
-    "Tmdb_Id": 118406,
-    "Tvdb_Id": 82561,
+    "Tmdb_Id": 40123,
+    "Tvdb_Id": 40867,
     "Imdb_Id": "tt0962762",
     "Simkl_Id": null,
     "AnimePlanet_Id": null,
@@ -696359,19 +696314,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
-    "Tvdb_Season": {
-      "1": {
-        "start": 1,
-        "end": 1
-      }
-    },
-    "Tmdb_Season": {
-      "1": {
-        "start": 1,
-        "end": 1
-      }
-    }
+    "Type": "Movie"
   },
   {
     "Id": 32903,
@@ -696426,7 +696369,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -696455,7 +696398,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -696522,19 +696465,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
-    "Tvdb_Season": {
-      "0": {
-        "start": 25,
-        "end": 25
-      }
-    },
-    "Tmdb_Season": {
-      "0": {
-        "start": 25,
-        "end": 25
-      }
-    }
+    "Type": "Movie"
   },
   {
     "Id": 32910,
@@ -696570,7 +696501,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -696676,7 +696607,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Special",
     "Tvdb_Season": {
       "0": {
         "start": 1,
@@ -696796,7 +696727,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": {
       "0": {
         "start": 1,
@@ -696834,7 +696765,7 @@
     "AniDb_Id": 4568,
     "Kitsu_Id": null,
     "Tmdb_Id": 38142,
-    "Tvdb_Id": 82945,
+    "Tvdb_Id": 3000,
     "Imdb_Id": "tt0983213",
     "Simkl_Id": null,
     "AnimePlanet_Id": null,
@@ -696842,14 +696773,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
-    "Tvdb_Season": {
-      "1": {
-        "start": 1,
-        "end": 1
-      }
-    },
-    "Tmdb_Season": null
+    "Type": "Movie"
   },
   {
     "Id": 32923,
@@ -696866,7 +696790,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Special",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -696960,7 +696884,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -697158,7 +697082,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -697177,7 +697101,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -697292,7 +697216,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -697348,7 +697272,7 @@
     "MyAnimeList_Id": null,
     "AniDb_Id": 6037,
     "Kitsu_Id": null,
-    "Tmdb_Id": 118406,
+    "Tmdb_Id": 77248,
     "Tvdb_Id": 82561,
     "Imdb_Id": "tt1305678",
     "Simkl_Id": null,
@@ -697357,19 +697281,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
-    "Tvdb_Season": {
-      "2": {
-        "start": 1,
-        "end": 1
-      }
-    },
-    "Tmdb_Season": {
-      "2": {
-        "start": 1,
-        "end": 1
-      }
-    }
+    "Type": "Movie"
   },
   {
     "Id": 32944,
@@ -697441,7 +697353,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": {
       "7": {
         "start": 1,
@@ -697474,9 +697386,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
-    "Tvdb_Season": null,
-    "Tmdb_Season": null
+    "Type": "Movie"
   },
   {
     "Id": 32949,
@@ -697493,9 +697403,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
-    "Tvdb_Season": null,
-    "Tmdb_Season": null
+    "Type": "Movie"
   },
   {
     "Id": 32950,
@@ -697512,7 +697420,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -698156,7 +698064,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -698565,14 +698473,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
-    "Tvdb_Season": {
-      "0": {
-        "start": 3,
-        "end": 3
-      }
-    },
-    "Tmdb_Season": null
+    "Type": "Movie"
   },
   {
     "Id": 33005,
@@ -698606,7 +698507,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": {
       "0": {
         "start": 1,
@@ -698882,7 +698783,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": {
       "0": {
         "start": 1,
@@ -699011,7 +698912,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": {
       "0": {
         "start": 1,
@@ -699040,7 +698941,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": {
       "0": {
         "start": 7,
@@ -699069,7 +698970,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": {
       "0": {
         "start": 12,
@@ -699396,7 +699297,7 @@
     "MyAnimeList_Id": null,
     "AniDb_Id": 9125,
     "Kitsu_Id": null,
-    "Tmdb_Id": 240745,
+    "Tmdb_Id": 252520,
     "Tvdb_Id": 62820,
     "Imdb_Id": "tt3392330",
     "Simkl_Id": 41327,
@@ -699405,14 +699306,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": 15179,
     "AnimeCountdown_Id": null,
-    "Type": null,
-    "Tvdb_Season": null,
-    "Tmdb_Season": {
-      "1": {
-        "start": 2,
-        "end": 2
-      }
-    }
+    "Type": "Movie"
   },
   {
     "Id": 33045,
@@ -699429,7 +699323,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": {
       "0": {
         "start": 7,
@@ -699602,9 +699496,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
-    "Tvdb_Season": null,
-    "Tmdb_Season": null
+    "Type": "Movie"
   },
   {
     "Id": 33054,
@@ -699640,7 +699532,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -699716,7 +699608,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Special",
     "Tvdb_Season": {
       "0": {
         "start": 3,
@@ -700191,14 +700083,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
-    "Tvdb_Season": {
-      "0": {
-        "start": 10,
-        "end": 10
-      }
-    },
-    "Tmdb_Season": null
+    "Type": "Movie"
   },
   {
     "Id": 33081,
@@ -700282,7 +700167,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": {
       "0": {
         "start": 1,
@@ -700311,7 +700196,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": {
       "0": {
         "start": 9,
@@ -700421,7 +700306,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "4": {
         "start": 1,
@@ -700467,7 +700352,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -700629,7 +700514,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": {
       "0": {
         "start": 2,
@@ -700975,7 +700860,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -701629,7 +701514,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -701813,7 +701698,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": {
       "2": {
         "start": 1,
@@ -701861,7 +701746,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -701926,7 +701811,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -701974,7 +701859,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": null,
     "Tmdb_Season": {
       "0": {
@@ -702017,9 +701902,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
-    "Tvdb_Season": null,
-    "Tmdb_Season": null
+    "Type": "Movie"
   },
   {
     "Id": 33171,
@@ -702093,9 +701976,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
-    "Tvdb_Season": null,
-    "Tmdb_Season": null
+    "Type": "Movie"
   },
   {
     "Id": 33175,
@@ -702539,7 +702420,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "OVA",
     "Tvdb_Season": null,
     "Tmdb_Season": {
       "3": {
@@ -702885,7 +702766,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -702933,7 +702814,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -703226,7 +703107,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -703607,7 +703488,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": {
       "2": {
         "start": 1,
@@ -704031,7 +703912,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -704060,7 +703941,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -704203,7 +704084,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": {
       "2": {
         "start": 1,
@@ -704251,7 +704132,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": {
       "2": {
         "start": 1,
@@ -704299,7 +704180,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "20": {
         "start": 1,
@@ -704487,7 +704368,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -704516,7 +704397,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "2": {
         "start": 1,
@@ -704583,7 +704464,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -704631,7 +704512,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": {
       "4": {
         "start": 1,
@@ -704683,7 +704564,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "2": {
         "start": 1,
@@ -704712,7 +704593,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -704741,7 +704622,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "3": {
         "start": 1,
@@ -704770,7 +704651,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -704799,7 +704680,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -704823,7 +704704,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -704890,7 +704771,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "2": {
         "start": 1,
@@ -704919,7 +704800,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -704960,7 +704841,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -704989,7 +704870,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -705018,7 +704899,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -705047,7 +704928,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -705076,7 +704957,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "2": {
         "start": 1,
@@ -705105,7 +704986,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": {
       "6": {
         "start": 1,
@@ -705151,7 +705032,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -705180,7 +705061,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "2": {
         "start": 1,
@@ -705209,7 +705090,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -705274,7 +705155,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "2": {
         "start": 1,
@@ -705303,7 +705184,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "3": {
         "start": 1,
@@ -705332,7 +705213,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -705397,7 +705278,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -705426,7 +705307,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -705455,7 +705336,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Special",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -705474,7 +705355,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "2": {
         "start": 1,
@@ -705503,7 +705384,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -705580,7 +705461,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -705628,7 +705509,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -705657,7 +705538,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "2": {
         "start": 1,
@@ -705705,7 +705586,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -705753,7 +705634,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -705782,7 +705663,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -705806,7 +705687,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -705852,7 +705733,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -705957,7 +705838,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -705981,7 +705862,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "3": {
         "start": 1,
@@ -706227,7 +706108,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -706256,7 +706137,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "1": {
         "start": 1,
@@ -706342,7 +706223,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "2": {
         "start": 13,
@@ -706419,7 +706300,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "2": {
         "start": 1,
@@ -706617,7 +706498,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "2": {
         "start": 1,
@@ -706853,7 +706734,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": {
       "5": {
         "start": 1,
@@ -745374,7 +745255,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Special",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -766244,7 +766125,7 @@
     "LiveChart_Id": null,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -768005,7 +767886,7 @@
     "LiveChart_Id": 13254,
     "AnimeNewsNetwork_Id": 40553,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "Tv Show",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -768269,7 +768150,7 @@
     "LiveChart_Id": 13588,
     "AnimeNewsNetwork_Id": null,
     "AnimeCountdown_Id": null,
-    "Type": null,
+    "Type": "ONA",
     "Tvdb_Season": null,
     "Tmdb_Season": null
   },
@@ -811593,6 +811474,6 @@
     "Tmdb_Season": null
   },
   {
-    "lastUpdated": 1797936538
+    "lastUpdated": 1797937564
   }
 ]
