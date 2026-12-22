@@ -2,9 +2,9 @@
 
 A clean, automated anime ID and season mapping JSON dataset created and maintained by **SIMPLYAKIB**.
 
-It combines multiple upstream anime mapping databases in priority order, fills missing fields step-by-step, resolves missing anime types via AniList and MyAnimeList APIs with full local caching, and saves the unified dataset to `data/mappings.json` along with entry counts in `data/totalentry.json`.
+It combines multiple upstream anime mapping databases in priority order, fills missing fields step-by-step, resolves missing anime types via AniList and MyAnimeList APIs with full local caching, and saves the unified dataset to `data/mappings.json` along with tracking stats and missing IDs in `data/tracks.json`.
 
-## What We Used (`data/mappings.json` & `data/totalentry.json`)
+## What We Used (`data/mappings.json` & `data/tracks.json`)
 
 The worker fetches and merges these sources in order (each source fills only missing fields and adds any newly discovered entries):
 
@@ -15,9 +15,9 @@ The worker fetches and merges these sources in order (each source fills only mis
    - Checks the existing `data/mappings.json` (or raw GitHub URL fallback) first and **skips** API lookups for any entry that already has a `Type`.
    - **[AniList GraphQL API](https://anilist.co)** — Resolves missing `Type` in batches of 50 IDs (up to 30 requests/minute with smart rate-limit handling).
    - **[MyAnimeList API v2](https://myanimelist.net)** — Resolves any remaining missing `Type` at 5 parallel lookups every 2 seconds within a 1-minute window.
-5. **Whole-Entry Update & Totals**:
-   - Compares every anime entry across all fields (IDs, `Type`, `Tvdb_Season`, `Tmdb_Season`). If even a single field changed, the whole entry is replaced with the fresh data (keeping its `Id`) and `lastUpdated` is updated.
-   - Generates `data/totalentry.json` with counts for every ID/Type field (without `lastUpdated`).
+5. **Whole-Entry Update & Tracks Report**:
+   - Compares every anime entry across all fields (IDs, `Type`, `Tvdb_Season`, `Tmdb_Season`). If even a single field changed, the whole entry is replaced with the fresh data (keeping its permanent `Id`) and `lastUpdated` is updated.
+   - Generates `data/tracks.json` with `Entry`, `Missing_Entry`, and `Missings_Id` (using our permanent `Id` numbers, without `lastUpdated`).
 
 The files are updated automatically via GitHub Actions (`workflow_dispatch`) and are **only rewritten/committed when data actually changes**.
 
@@ -25,11 +25,11 @@ The files are updated automatically via GitHub Actions (`workflow_dispatch`) and
 
 ## How to Use
 
-You can fetch `data/mappings.json` and `data/totalentry.json` directly from the GitHub Raw URLs:
+You can fetch `data/mappings.json` and `data/tracks.json` directly from the GitHub Raw URLs:
 
 ```text
 https://raw.githubusercontent.com/SIMPLYAKIB/Mappings/main/data/mappings.json
-https://raw.githubusercontent.com/SIMPLYAKIB/Mappings/main/data/totalentry.json
+https://raw.githubusercontent.com/SIMPLYAKIB/Mappings/main/data/tracks.json
 ```
 
 ### Quick JavaScript Example
@@ -111,35 +111,62 @@ console.log(naruto)
 }
 ```
 
-**Entry Totals Example (`data/totalentry.json` — no `lastUpdated`):**
+**Tracking Report Example (`data/tracks.json` — no `lastUpdated`):**
 
 ```json
 {
-  "Total_entry": 38979,
-  "Anilist_entry": 22746,
-  "MyAnimeList_entry": 34621,
-  "AniDb_entry": 16500,
-  "Kitsu_entry": 22510,
-  "Tmdb_entry": 15200,
-  "Tvdb_entry": 14800,
-  "Imdb_entry": 12000,
-  "Simkl_entry": 14771,
-  "AnimePlanet_entry": 26959,
-  "AniSearch_entry": 21415,
-  "LiveChart_entry": 12538,
-  "AnimeNewsNetwork_entry": 12843,
-  "AnimeCountdown_entry": 14771,
-  "Tvdb_Season_entry": 13500,
-  "Tmdb_Season_entry": 14000,
-  "Type": {
-    "Tv Show": 7500,
-    "Special": 2500,
-    "Tv Short": 1200,
-    "OVA": 4200,
-    "ONA": 3800,
-    "Music": 2100,
-    "Movie": 4500,
-    "Unknown": 100
+  "Entry": {
+    "Total": 38979,
+    "Anilist_Id": 22746,
+    "MyAnimeList_Id": 34621,
+    "AniDb_Id": 16500,
+    "Kitsu_Id": 22510,
+    "Tmdb_Id": 15200,
+    "Tvdb_Id": 14800,
+    "Imdb_Id": 12000,
+    "Simkl_Id": 14771,
+    "AnimePlanet_Id": 26959,
+    "AniSearch_Id": 21415,
+    "LiveChart_Id": 12538,
+    "AnimeNewsNetwork_Id": 12843,
+    "AnimeCountdown_Id": 14771,
+    "Tvdb_Season": 13500,
+    "Tmdb_Season": 14000,
+    "Type": {
+      "Tv Show": 7500,
+      "Special": 2500,
+      "Tv Short": 1200,
+      "OVA": 4200,
+      "ONA": 3800,
+      "Music": 2100,
+      "Movie": 4500,
+      "Unknown": 100
+    }
+  },
+  "Missing_Entry": {
+    "Anilist_Id": 16233,
+    "MyAnimeList_Id": 4358,
+    "AniDb_Id": 22479,
+    "Kitsu_Id": 16469,
+    "Tmdb_Id": 23779,
+    "Tvdb_Id": 24179,
+    "Imdb_Id": 26979,
+    "Simkl_Id": 24208,
+    "AnimePlanet_Id": 12020,
+    "AniSearch_Id": 17564,
+    "LiveChart_Id": 26441,
+    "AnimeNewsNetwork_Id": 26136,
+    "AnimeCountdown_Id": 24208,
+    "Type": 100,
+    "Tvdb_Season": 20979,
+    "Tmdb_Season": 20479
+  },
+  "Missings_Id": {
+    "Anilist_Id": "22747, 22748, ...",
+    "MyAnimeList_Id": "15, 42, ...",
+    "Type": "102, 504, ...",
+    "Tvdb_Season": "3, 9, ...",
+    "Tmdb_Season": "4, 12, ..."
   }
 }
 ```

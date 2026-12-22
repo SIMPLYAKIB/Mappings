@@ -40,22 +40,24 @@ jobs:
         run: pnpm run update-mappings
         timeout-minutes: 18
 
-      - name: Commit and push mappings.json and totalentry.json
+      - name: Commit and push mappings.json and tracks.json
         timeout-minutes: 2
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
 
-          if [ ! -f ./data/mappings.json ] && [ ! -f ./data/totalentry.json ]; then
+          git rm -f --ignore-unmatch './data/totalentry.json'
+
+          if [ ! -f ./data/mappings.json ] && [ ! -f ./data/tracks.json ]; then
             echo "No output files found, skipping commit."
             exit 0
           fi
 
           [ -f ./data/mappings.json ] && git add './data/mappings.json'
-          [ -f ./data/totalentry.json ] && git add './data/totalentry.json'
+          [ -f ./data/tracks.json ] && git add './data/tracks.json'
 
           if git diff --cached --quiet; then
-            echo "No changes to mappings or totalentry, skipping commit."
+            echo "No changes to mappings or tracks, skipping commit."
             exit 0
           fi
 
@@ -72,11 +74,26 @@ jobs:
             sleep 5
           done
 
-      - name: Check raw URL entry total
+      - name: Check raw URL tracks summary
         timeout-minutes: 1
         run: |
           BRANCH="${GITHUB_REF_NAME:-main}"
-          RAW_URL="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${BRANCH}/data/totalentry.json"
+          RAW_URL="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${BRANCH}/data/tracks.json"
           echo "Checking raw URL: $RAW_URL"
-          curl -fsSL "$RAW_URL" || cat ./data/totalentry.json
+          node -e '
+            (async () => {
+              const fs = await import("fs");
+              let data = null;
+              try {
+                const res = await fetch(process.env.RAW_URL);
+                if (res.ok) data = await res.json();
+              } catch {}
+              if (!data && fs.existsSync("./data/tracks.json")) {
+                data = JSON.parse(fs.readFileSync("./data/tracks.json", "utf8"));
+              }
+              if (data) console.log(JSON.stringify({ Entry: data.Entry, Missing_Entry: data.Missing_Entry }, null, 2));
+            })();
+          '
+        env:
+          RAW_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/data/tracks.json
 

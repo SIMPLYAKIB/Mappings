@@ -7,9 +7,9 @@ const DATA_DIR = path.resolve('./data')
 
 const ALLOWED_FILES = new Map([
     ['/mappings.json', 'mappings.json'],
-    ['/totalentry.json', 'totalentry.json'],
+    ['/tracks.json', 'tracks.json'],
     ['/data/mappings.json', 'mappings.json'],
-    ['/data/totalentry.json', 'totalentry.json']
+    ['/data/tracks.json', 'tracks.json']
 ])
 
 const server = http.createServer((req, res) => {
@@ -23,7 +23,7 @@ const server = http.createServer((req, res) => {
         res.end(JSON.stringify({
             endpoints: [
                 '/data/mappings.json',
-                '/data/totalentry.json'
+                '/data/tracks.json'
             ]
         }, null, 2))
         return

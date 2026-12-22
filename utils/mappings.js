@@ -6,12 +6,12 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 export const DATA_DIR = './data'
 export const MAPPINGS_PATH = path.join(DATA_DIR, 'mappings.json')
-export const TOTAL_ENTRY_PATH = path.join(DATA_DIR, 'totalentry.json')
+export const TRACKS_PATH = path.join(DATA_DIR, 'tracks.json')
 
 const RAW_REPO = process.env.GITHUB_REPOSITORY || 'SIMPLYAKIB/Mappings'
 const RAW_BRANCH = process.env.GITHUB_REF_NAME || 'main'
 export const RAW_MAPPINGS_URL = `https://raw.githubusercontent.com/${RAW_REPO}/${RAW_BRANCH}/data/mappings.json`
-export const RAW_TOTAL_ENTRY_URL = `https://raw.githubusercontent.com/${RAW_REPO}/${RAW_BRANCH}/data/totalentry.json`
+export const RAW_TRACKS_URL = `https://raw.githubusercontent.com/${RAW_REPO}/${RAW_BRANCH}/data/tracks.json`
 
 export const SOURCES = {
     anibridge: 'https://github.com/anibridge/anibridge-mappings/releases/latest/download/mappings.json',
@@ -565,7 +565,7 @@ async function loadExistingMappings(filePath = MAPPINGS_PATH) {
     return { previousEntries, cachedTypeIndexes }
 }
 
-async function loadExistingTotalEntry(filePath = TOTAL_ENTRY_PATH) {
+async function loadExistingTracks(filePath = TRACKS_PATH) {
     if (fs.existsSync(filePath)) {
         try {
             return JSON.parse(fs.readFileSync(filePath, 'utf8'))
@@ -574,7 +574,7 @@ async function loadExistingTotalEntry(filePath = TOTAL_ENTRY_PATH) {
         }
     }
     try {
-        const res = await fetch(RAW_TOTAL_ENTRY_URL)
+        const res = await fetch(RAW_TRACKS_URL)
         if (res.ok) return await res.json()
     } catch {
         // Ignore if not available yet
@@ -889,60 +889,103 @@ export function finalizeEntries(rawEntries) {
     return cleaned
 }
 
-export function buildTotalEntryStats(entries) {
-    const stats = {
-        Total_entry: entries.length,
-        Anilist_entry: 0,
-        MyAnimeList_entry: 0,
-        AniDb_entry: 0,
-        Kitsu_entry: 0,
-        Tmdb_entry: 0,
-        Tvdb_entry: 0,
-        Imdb_entry: 0,
-        Simkl_entry: 0,
-        AnimePlanet_entry: 0,
-        AniSearch_entry: 0,
-        LiveChart_entry: 0,
-        AnimeNewsNetwork_entry: 0,
-        AnimeCountdown_entry: 0,
-        Tvdb_Season_entry: 0,
-        Tmdb_Season_entry: 0,
-        Type: {
-            'Tv Show': 0,
-            'Special': 0,
-            'Tv Short': 0,
-            'OVA': 0,
-            'ONA': 0,
-            'Music': 0,
-            'Movie': 0,
-            'Unknown': 0
+const TRACK_ID_FIELDS = [
+    'Anilist_Id',
+    'MyAnimeList_Id',
+    'AniDb_Id',
+    'Kitsu_Id',
+    'Tmdb_Id',
+    'Tvdb_Id',
+    'Imdb_Id',
+    'Simkl_Id',
+    'AnimePlanet_Id',
+    'AniSearch_Id',
+    'LiveChart_Id',
+    'AnimeNewsNetwork_Id',
+    'AnimeCountdown_Id'
+]
+
+export function buildTracksStats(entries) {
+    const entryCounts = {
+        Total: entries.length
+    }
+    const missingCounts = {}
+    const missingIdLists = {}
+
+    for (const field of TRACK_ID_FIELDS) {
+        entryCounts[field] = 0
+        missingCounts[field] = 0
+        missingIdLists[field] = []
+    }
+
+    entryCounts.Tvdb_Season = 0
+    entryCounts.Tmdb_Season = 0
+    entryCounts.Type = {
+        'Tv Show': 0,
+        'Special': 0,
+        'Tv Short': 0,
+        'OVA': 0,
+        'ONA': 0,
+        'Music': 0,
+        'Movie': 0,
+        'Unknown': 0
+    }
+
+    missingCounts.Type = 0
+    missingCounts.Tvdb_Season = 0
+    missingCounts.Tmdb_Season = 0
+
+    missingIdLists.Type = []
+    missingIdLists.Tvdb_Season = []
+    missingIdLists.Tmdb_Season = []
+
+    for (const entry of entries) {
+        for (const field of TRACK_ID_FIELDS) {
+            if (entry[field] !== null && entry[field] !== undefined) {
+                entryCounts[field]++
+            } else {
+                missingCounts[field]++
+                missingIdLists[field].push(entry.Id)
+            }
+        }
+
+        const typeKey = entry.Type && Object.prototype.hasOwnProperty.call(entryCounts.Type, entry.Type)
+            ? entry.Type
+            : 'Unknown'
+        entryCounts.Type[typeKey]++
+
+        if (typeKey === 'Unknown') {
+            missingCounts.Type++
+            missingIdLists.Type.push(entry.Id)
+        }
+
+        if (entry.Type !== 'Movie') {
+            if (entry.Tvdb_Season !== null && entry.Tvdb_Season !== undefined) {
+                entryCounts.Tvdb_Season++
+            } else {
+                missingCounts.Tvdb_Season++
+                missingIdLists.Tvdb_Season.push(entry.Id)
+            }
+
+            if (entry.Tmdb_Season !== null && entry.Tmdb_Season !== undefined) {
+                entryCounts.Tmdb_Season++
+            } else {
+                missingCounts.Tmdb_Season++
+                missingIdLists.Tmdb_Season.push(entry.Id)
+            }
         }
     }
 
-    for (const entry of entries) {
-        if (entry.Anilist_Id !== null) stats.Anilist_entry++
-        if (entry.MyAnimeList_Id !== null) stats.MyAnimeList_entry++
-        if (entry.AniDb_Id !== null) stats.AniDb_entry++
-        if (entry.Kitsu_Id !== null) stats.Kitsu_entry++
-        if (entry.Tmdb_Id !== null) stats.Tmdb_entry++
-        if (entry.Tvdb_Id !== null) stats.Tvdb_entry++
-        if (entry.Imdb_Id !== null) stats.Imdb_entry++
-        if (entry.Simkl_Id !== null) stats.Simkl_entry++
-        if (entry.AnimePlanet_Id !== null) stats.AnimePlanet_entry++
-        if (entry.AniSearch_Id !== null) stats.AniSearch_entry++
-        if (entry.LiveChart_Id !== null) stats.LiveChart_entry++
-        if (entry.AnimeNewsNetwork_Id !== null) stats.AnimeNewsNetwork_entry++
-        if (entry.AnimeCountdown_Id !== null) stats.AnimeCountdown_entry++
-        if (entry.Tvdb_Season !== null && entry.Tvdb_Season !== undefined) stats.Tvdb_Season_entry++
-        if (entry.Tmdb_Season !== null && entry.Tmdb_Season !== undefined) stats.Tmdb_Season_entry++
-
-        const typeKey = entry.Type && Object.prototype.hasOwnProperty.call(stats.Type, entry.Type)
-            ? entry.Type
-            : 'Unknown'
-        stats.Type[typeKey]++
+    const missingsId = {}
+    for (const [key, ids] of Object.entries(missingIdLists)) {
+        missingsId[key] = ids.length > 0 ? ids.join(', ') : null
     }
 
-    return stats
+    return {
+        Entry: entryCounts,
+        Missing_Entry: missingCounts,
+        Missings_Id: missingsId
+    }
 }
 
 function sortSeasonMap(seasonObj) {
@@ -1081,9 +1124,9 @@ async function fetchSourceJson(name, url) {
 export async function runMappingsWorker() {
     fs.mkdirSync(DATA_DIR, { recursive: true })
 
-    const [{ previousEntries, cachedTypeIndexes }, previousTotalEntry] = await Promise.all([
+    const [{ previousEntries, cachedTypeIndexes }, previousTracks] = await Promise.all([
         loadExistingMappings(MAPPINGS_PATH),
-        loadExistingTotalEntry(TOTAL_ENTRY_PATH)
+        loadExistingTracks(TRACKS_PATH)
     ])
     console.log(`Loaded ${previousEntries.length} existing entries for cache & comparison.`)
 
@@ -1150,9 +1193,9 @@ export async function runMappingsWorker() {
     const freshEntries = finalizeEntries(store.entries)
     const { entries: finalEntries, changed, added, updated, removed } = reconcileWithExisting(freshEntries, previousEntries)
 
-    const stats = buildTotalEntryStats(finalEntries)
-    const totalEntryChanged = !fs.existsSync(TOTAL_ENTRY_PATH) ||
-        JSON.stringify(stats) !== JSON.stringify(previousTotalEntry)
+    const tracks = buildTracksStats(finalEntries)
+    const tracksChanged = !fs.existsSync(TRACKS_PATH) ||
+        JSON.stringify(tracks) !== JSON.stringify(previousTracks)
 
     if (changed) {
         const output = [...finalEntries, { lastUpdated: nowUnixSeconds() }]
@@ -1162,20 +1205,20 @@ export async function runMappingsWorker() {
         console.log('No changes detected in mappings. Skipping write to data/mappings.json.')
     }
 
-    if (totalEntryChanged) {
-        fs.writeFileSync(TOTAL_ENTRY_PATH, JSON.stringify(stats, null, 2))
-        console.log(`Saved entry totals to ${TOTAL_ENTRY_PATH} (Total: ${stats.Total_entry}, AniList: ${stats.Anilist_entry}).`)
+    if (tracksChanged) {
+        fs.writeFileSync(TRACKS_PATH, JSON.stringify(tracks, null, 2))
+        console.log(`Saved tracking report to ${TRACKS_PATH} (Total: ${tracks.Entry.Total}, AniList: ${tracks.Entry.Anilist_Id}).`)
     } else {
-        console.log('No changes detected in totalentry. Skipping write to data/totalentry.json.')
+        console.log('No changes detected in tracks. Skipping write to data/tracks.json.')
     }
 
     return {
         changed,
-        totalEntryChanged,
+        tracksChanged,
         count: finalEntries.length,
         added,
         updated,
         removed,
-        stats
+        tracks
     }
 }
