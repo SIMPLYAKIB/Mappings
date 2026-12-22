@@ -2,9 +2,9 @@
 
 A clean, automated anime ID and season mapping JSON dataset created and maintained by **SIMPLYAKIB**.
 
-It combines multiple upstream anime mapping databases in priority order, fills missing fields step-by-step, resolves missing anime types via AniList and MyAnimeList APIs with full local caching, and saves the unified dataset to `data/mappings.json`.
+It combines multiple upstream anime mapping databases in priority order, fills missing fields step-by-step, resolves missing anime types via AniList and MyAnimeList APIs with full local caching, and saves the unified dataset to `data/mappings.json` along with entry counts in `data/totalentry.json`.
 
-## What We Used (`data/mappings.json`)
+## What We Used (`data/mappings.json` & `data/totalentry.json`)
 
 The worker fetches and merges these sources in order (each source fills only missing fields and adds any newly discovered entries):
 
@@ -12,20 +12,24 @@ The worker fetches and merges these sources in order (each source fills only mis
 2. **[Fribb Anime Lists](https://github.com/Fribb/anime-lists)** (`anime-list-full.json`) — Fills missing IDs (`Kitsu`, `Simkl`, `Anime-Planet`, `AniSearch`, `LiveChart`, `AnimeNewsNetwork`, `AnimeCountdown`, etc.), `Type`, and season/episode-offset ranges (`Tvdb_Season` / `Tmdb_Season`).
 3. **[nattadasu AnimeAPI](https://github.com/nattadasu/animeApi)** (`animeapi.json`) — Fills remaining missing IDs and creates entries for any additional anime not yet present.
 4. **Format Lookup Fallback (Cached)**:
-   - Checks the existing `data/mappings.json` cache first and **skips** API lookups for any entry that already has a `Type`.
+   - Checks the existing `data/mappings.json` (or raw GitHub URL fallback) first and **skips** API lookups for any entry that already has a `Type`.
    - **[AniList GraphQL API](https://anilist.co)** — Resolves missing `Type` in batches of 50 IDs (up to 30 requests/minute with smart rate-limit handling).
    - **[MyAnimeList API v2](https://myanimelist.net)** — Resolves any remaining missing `Type` at 5 parallel lookups every 2 seconds within a 1-minute window.
+5. **Whole-Entry Update & Totals**:
+   - Compares every anime entry across all fields (IDs, `Type`, `Tvdb_Season`, `Tmdb_Season`). If even a single field changed, the whole entry is replaced with the fresh data (keeping its `Id`) and `lastUpdated` is updated.
+   - Generates `data/totalentry.json` with counts for every ID/Type field (without `lastUpdated`).
 
-The file is updated automatically via GitHub Actions (`workflow_dispatch`) and is **only rewritten/committed when mapping data actually changes**.
+The files are updated automatically via GitHub Actions (`workflow_dispatch`) and are **only rewritten/committed when data actually changes**.
 
 ---
 
 ## How to Use
 
-You can fetch `data/mappings.json` directly from the GitHub Raw URL:
+You can fetch `data/mappings.json` and `data/totalentry.json` directly from the GitHub Raw URLs:
 
 ```text
 https://raw.githubusercontent.com/SIMPLYAKIB/Mappings/main/data/mappings.json
+https://raw.githubusercontent.com/SIMPLYAKIB/Mappings/main/data/totalentry.json
 ```
 
 ### Quick JavaScript Example
@@ -104,6 +108,39 @@ console.log(naruto)
   "AnimeNewsNetwork_Id": 197,
   "AnimeCountdown_Id": 36228,
   "Type": "Movie"
+}
+```
+
+**Entry Totals Example (`data/totalentry.json` — no `lastUpdated`):**
+
+```json
+{
+  "Total_entry": 38979,
+  "Anilist_entry": 22746,
+  "MyAnimeList_entry": 34621,
+  "AniDb_entry": 16500,
+  "Kitsu_entry": 22510,
+  "Tmdb_entry": 15200,
+  "Tvdb_entry": 14800,
+  "Imdb_entry": 12000,
+  "Simkl_entry": 14771,
+  "AnimePlanet_entry": 26959,
+  "AniSearch_entry": 21415,
+  "LiveChart_entry": 12538,
+  "AnimeNewsNetwork_entry": 12843,
+  "AnimeCountdown_entry": 14771,
+  "Tvdb_Season_entry": 13500,
+  "Tmdb_Season_entry": 14000,
+  "Type": {
+    "Tv Show": 7500,
+    "Special": 2500,
+    "Tv Short": 1200,
+    "OVA": 4200,
+    "ONA": 3800,
+    "Music": 2100,
+    "Movie": 4500,
+    "Unknown": 100
+  }
 }
 ```
 

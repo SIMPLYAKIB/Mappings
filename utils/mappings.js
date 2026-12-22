@@ -6,6 +6,12 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 export const DATA_DIR = './data'
 export const MAPPINGS_PATH = path.join(DATA_DIR, 'mappings.json')
+export const TOTAL_ENTRY_PATH = path.join(DATA_DIR, 'totalentry.json')
+
+const RAW_REPO = process.env.GITHUB_REPOSITORY || 'SIMPLYAKIB/Mappings'
+const RAW_BRANCH = process.env.GITHUB_REF_NAME || 'main'
+export const RAW_MAPPINGS_URL = `https://raw.githubusercontent.com/${RAW_REPO}/${RAW_BRANCH}/data/mappings.json`
+export const RAW_TOTAL_ENTRY_URL = `https://raw.githubusercontent.com/${RAW_REPO}/${RAW_BRANCH}/data/totalentry.json`
 
 export const SOURCES = {
     anibridge: 'https://github.com/anibridge/anibridge-mappings/releases/latest/download/mappings.json',
@@ -515,31 +521,65 @@ export function processAnimeApiMappings(store, apiList) {
     }
 }
 
-function loadExistingMappings(filePath = MAPPINGS_PATH) {
-    if (!fs.existsSync(filePath)) return { previousEntries: [], cachedTypeIndexes: new Map() }
-    try {
-        const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'))
-        if (!Array.isArray(raw)) return { previousEntries: [], cachedTypeIndexes: new Map() }
+async function loadExistingMappings(filePath = MAPPINGS_PATH) {
+    let raw = null
 
-        const previousEntries = raw.filter(item => item && typeof item === 'object' && !('lastUpdated' in item))
-        const cachedTypeIndexes = new Map(UNIQUE_ID_KEYS.map(key => [key, new Map()]))
+    if (fs.existsSync(filePath)) {
+        try {
+            raw = JSON.parse(fs.readFileSync(filePath, 'utf8'))
+        } catch (error) {
+            console.warn(`Failed reading local cache at ${filePath}: ${error.message}`)
+        }
+    }
 
-        for (const entry of previousEntries) {
-            const normalizedType = normalizeType(entry.Type)
-            if (!normalizedType) continue
-            for (const key of UNIQUE_ID_KEYS) {
-                const val = entry[key]
-                if (val !== null && val !== undefined && !cachedTypeIndexes.get(key).has(val)) {
-                    cachedTypeIndexes.get(key).set(val, normalizedType)
-                }
+    if (!Array.isArray(raw)) {
+        try {
+            console.log(`Checking existing mappings from raw URL ${RAW_MAPPINGS_URL}...`)
+            const res = await fetch(RAW_MAPPINGS_URL)
+            if (res.ok) {
+                raw = await res.json()
+            } else {
+                console.log(`Raw URL returned HTTP ${res.status}; starting fresh.`)
+            }
+        } catch (error) {
+            console.warn(`Failed fetching raw URL ${RAW_MAPPINGS_URL}: ${error.message}`)
+        }
+    }
+
+    if (!Array.isArray(raw)) return { previousEntries: [], cachedTypeIndexes: new Map() }
+
+    const previousEntries = raw.filter(item => item && typeof item === 'object' && !('lastUpdated' in item))
+    const cachedTypeIndexes = new Map(UNIQUE_ID_KEYS.map(key => [key, new Map()]))
+
+    for (const entry of previousEntries) {
+        const normalizedType = normalizeType(entry.Type)
+        if (!normalizedType) continue
+        for (const key of UNIQUE_ID_KEYS) {
+            const val = entry[key]
+            if (val !== null && val !== undefined && !cachedTypeIndexes.get(key).has(val)) {
+                cachedTypeIndexes.get(key).set(val, normalizedType)
             }
         }
-
-        return { previousEntries, cachedTypeIndexes }
-    } catch (error) {
-        console.warn(`Failed reading existing cache at ${filePath}: ${error.message}`)
-        return { previousEntries: [], cachedTypeIndexes: new Map() }
     }
+
+    return { previousEntries, cachedTypeIndexes }
+}
+
+async function loadExistingTotalEntry(filePath = TOTAL_ENTRY_PATH) {
+    if (fs.existsSync(filePath)) {
+        try {
+            return JSON.parse(fs.readFileSync(filePath, 'utf8'))
+        } catch {
+            // Fall through to raw URL check
+        }
+    }
+    try {
+        const res = await fetch(RAW_TOTAL_ENTRY_URL)
+        if (res.ok) return await res.json()
+    } catch {
+        // Ignore if not available yet
+    }
+    return null
 }
 
 function applyCachedTypes(entries, cachedTypeIndexes) {
@@ -849,6 +889,186 @@ export function finalizeEntries(rawEntries) {
     return cleaned
 }
 
+export function buildTotalEntryStats(entries) {
+    const stats = {
+        Total_entry: entries.length,
+        Anilist_entry: 0,
+        MyAnimeList_entry: 0,
+        AniDb_entry: 0,
+        Kitsu_entry: 0,
+        Tmdb_entry: 0,
+        Tvdb_entry: 0,
+        Imdb_entry: 0,
+        Simkl_entry: 0,
+        AnimePlanet_entry: 0,
+        AniSearch_entry: 0,
+        LiveChart_entry: 0,
+        AnimeNewsNetwork_entry: 0,
+        AnimeCountdown_entry: 0,
+        Tvdb_Season_entry: 0,
+        Tmdb_Season_entry: 0,
+        Type: {
+            'Tv Show': 0,
+            'Special': 0,
+            'Tv Short': 0,
+            'OVA': 0,
+            'ONA': 0,
+            'Music': 0,
+            'Movie': 0,
+            'Unknown': 0
+        }
+    }
+
+    for (const entry of entries) {
+        if (entry.Anilist_Id !== null) stats.Anilist_entry++
+        if (entry.MyAnimeList_Id !== null) stats.MyAnimeList_entry++
+        if (entry.AniDb_Id !== null) stats.AniDb_entry++
+        if (entry.Kitsu_Id !== null) stats.Kitsu_entry++
+        if (entry.Tmdb_Id !== null) stats.Tmdb_entry++
+        if (entry.Tvdb_Id !== null) stats.Tvdb_entry++
+        if (entry.Imdb_Id !== null) stats.Imdb_entry++
+        if (entry.Simkl_Id !== null) stats.Simkl_entry++
+        if (entry.AnimePlanet_Id !== null) stats.AnimePlanet_entry++
+        if (entry.AniSearch_Id !== null) stats.AniSearch_entry++
+        if (entry.LiveChart_Id !== null) stats.LiveChart_entry++
+        if (entry.AnimeNewsNetwork_Id !== null) stats.AnimeNewsNetwork_entry++
+        if (entry.AnimeCountdown_Id !== null) stats.AnimeCountdown_entry++
+        if (entry.Tvdb_Season !== null && entry.Tvdb_Season !== undefined) stats.Tvdb_Season_entry++
+        if (entry.Tmdb_Season !== null && entry.Tmdb_Season !== undefined) stats.Tmdb_Season_entry++
+
+        const typeKey = entry.Type && Object.prototype.hasOwnProperty.call(stats.Type, entry.Type)
+            ? entry.Type
+            : 'Unknown'
+        stats.Type[typeKey]++
+    }
+
+    return stats
+}
+
+function sortSeasonMap(seasonObj) {
+    if (seasonObj === null || seasonObj === undefined || typeof seasonObj !== 'object') return seasonObj ?? null
+    const sorted = {}
+    for (const key of Object.keys(seasonObj).sort((a, b) => Number(a) - Number(b))) {
+        const range = seasonObj[key]
+        sorted[key] = range && typeof range === 'object'
+            ? { start: range.start ?? null, end: range.end ?? null }
+            : range
+    }
+    return sorted
+}
+
+function canonicalizeEntryForCompare(entry) {
+    const base = {
+        Anilist_Id: entry.Anilist_Id ?? null,
+        MyAnimeList_Id: entry.MyAnimeList_Id ?? null,
+        AniDb_Id: entry.AniDb_Id ?? null,
+        Kitsu_Id: entry.Kitsu_Id ?? null,
+        Tmdb_Id: entry.Tmdb_Id ?? null,
+        Tvdb_Id: entry.Tvdb_Id ?? null,
+        Imdb_Id: entry.Imdb_Id ?? null,
+        Simkl_Id: entry.Simkl_Id ?? null,
+        AnimePlanet_Id: entry.AnimePlanet_Id ?? null,
+        AniSearch_Id: entry.AniSearch_Id ?? null,
+        LiveChart_Id: entry.LiveChart_Id ?? null,
+        AnimeNewsNetwork_Id: entry.AnimeNewsNetwork_Id ?? null,
+        AnimeCountdown_Id: entry.AnimeCountdown_Id ?? null,
+        Type: entry.Type ?? null
+    }
+
+    if ('Tvdb_Season' in entry) {
+        base.Tvdb_Season = sortSeasonMap(entry.Tvdb_Season)
+    }
+    if ('Tmdb_Season' in entry) {
+        base.Tmdb_Season = sortSeasonMap(entry.Tmdb_Season)
+    }
+
+    return base
+}
+
+export function reconcileWithExisting(freshEntries, previousEntries) {
+    if (!previousEntries || previousEntries.length === 0) {
+        return {
+            entries: freshEntries,
+            changed: freshEntries.length > 0,
+            added: freshEntries.length,
+            updated: 0,
+            removed: 0
+        }
+    }
+
+    const oldIndexes = new Map(UNIQUE_ID_KEYS.map(key => [key, new Map()]))
+    let maxId = 0
+
+    for (let i = 0; i < previousEntries.length; i++) {
+        const oldEntry = previousEntries[i]
+        const numericId = Number(oldEntry.Id)
+        if (Number.isInteger(numericId) && numericId > maxId) maxId = numericId
+
+        for (const key of UNIQUE_ID_KEYS) {
+            const val = oldEntry[key]
+            if (val !== null && val !== undefined && !oldIndexes.get(key).has(val)) {
+                oldIndexes.get(key).set(val, i)
+            }
+        }
+    }
+
+    const matchedOldIndices = new Set()
+    const reconciled = []
+    let added = 0
+    let updated = 0
+
+    const hasIdConflict = (oldEntry, newEntry) => {
+        if (newEntry.Anilist_Id !== null && oldEntry.Anilist_Id != null && newEntry.Anilist_Id !== oldEntry.Anilist_Id) {
+            return true
+        }
+        if (newEntry.MyAnimeList_Id !== null && oldEntry.MyAnimeList_Id != null && newEntry.MyAnimeList_Id !== oldEntry.MyAnimeList_Id) {
+            return true
+        }
+        return false
+    }
+
+    for (const fresh of freshEntries) {
+        let matchedIdx = null
+        for (const key of UNIQUE_ID_KEYS) {
+            const val = fresh[key]
+            if (val === null || val === undefined) continue
+            const idx = oldIndexes.get(key).get(val)
+            if (idx !== undefined && !matchedOldIndices.has(idx) && !hasIdConflict(previousEntries[idx], fresh)) {
+                matchedIdx = idx
+                break
+            }
+        }
+
+        if (matchedIdx !== null) {
+            matchedOldIndices.add(matchedIdx)
+            const oldEntry = previousEntries[matchedIdx]
+            const isSame = JSON.stringify(canonicalizeEntryForCompare(oldEntry)) === JSON.stringify(canonicalizeEntryForCompare(fresh))
+
+            if (isSame) {
+                reconciled.push(oldEntry)
+            } else {
+                // Replace the entire entry with the fresh data while keeping its existing Id
+                reconciled.push({ ...fresh, Id: oldEntry.Id })
+                updated++
+            }
+        } else {
+            reconciled.push({ ...fresh, Id: ++maxId })
+            added++
+        }
+    }
+
+    const removed = previousEntries.length - matchedOldIndices.size
+    reconciled.sort((a, b) => a.Id - b.Id)
+
+    return {
+        entries: reconciled,
+        changed: added > 0 || updated > 0 || removed > 0,
+        added,
+        updated,
+        removed
+    }
+}
+
 async function fetchSourceJson(name, url) {
     console.log(`Downloading ${name} from ${url}...`)
     const res = await fetch(url)
@@ -861,8 +1081,11 @@ async function fetchSourceJson(name, url) {
 export async function runMappingsWorker() {
     fs.mkdirSync(DATA_DIR, { recursive: true })
 
-    const { previousEntries, cachedTypeIndexes } = loadExistingMappings(MAPPINGS_PATH)
-    console.log(`Loaded ${previousEntries.length} cached entries from ${MAPPINGS_PATH}.`)
+    const [{ previousEntries, cachedTypeIndexes }, previousTotalEntry] = await Promise.all([
+        loadExistingMappings(MAPPINGS_PATH),
+        loadExistingTotalEntry(TOTAL_ENTRY_PATH)
+    ])
+    console.log(`Loaded ${previousEntries.length} existing entries for cache & comparison.`)
 
     const [anibridgeData, fribbData, animeApiData] = await Promise.all([
         fetchSourceJson('AniBridge', SOURCES.anibridge),
@@ -924,17 +1147,35 @@ export async function runMappingsWorker() {
         console.log('No MyAnimeList format lookups needed.')
     }
 
-    const finalEntries = finalizeEntries(store.entries)
-    const changed = JSON.stringify(finalEntries) !== JSON.stringify(previousEntries)
+    const freshEntries = finalizeEntries(store.entries)
+    const { entries: finalEntries, changed, added, updated, removed } = reconcileWithExisting(freshEntries, previousEntries)
 
-    if (!changed) {
+    const stats = buildTotalEntryStats(finalEntries)
+    const totalEntryChanged = !fs.existsSync(TOTAL_ENTRY_PATH) ||
+        JSON.stringify(stats) !== JSON.stringify(previousTotalEntry)
+
+    if (changed) {
+        const output = [...finalEntries, { lastUpdated: nowUnixSeconds() }]
+        fs.writeFileSync(MAPPINGS_PATH, JSON.stringify(output, null, 2))
+        console.log(`Saved ${finalEntries.length} mappings to ${MAPPINGS_PATH} (+${added} added, ${updated} replaced, ${removed} removed).`)
+    } else {
         console.log('No changes detected in mappings. Skipping write to data/mappings.json.')
-        return { changed: false, count: finalEntries.length }
     }
 
-    const output = [...finalEntries, { lastUpdated: nowUnixSeconds() }]
-    fs.writeFileSync(MAPPINGS_PATH, JSON.stringify(output, null, 2))
-    console.log(`Saved ${finalEntries.length} mappings to ${MAPPINGS_PATH}.`)
+    if (totalEntryChanged) {
+        fs.writeFileSync(TOTAL_ENTRY_PATH, JSON.stringify(stats, null, 2))
+        console.log(`Saved entry totals to ${TOTAL_ENTRY_PATH} (Total: ${stats.Total_entry}, AniList: ${stats.Anilist_entry}).`)
+    } else {
+        console.log('No changes detected in totalentry. Skipping write to data/totalentry.json.')
+    }
 
-    return { changed: true, count: finalEntries.length }
+    return {
+        changed,
+        totalEntryChanged,
+        count: finalEntries.length,
+        added,
+        updated,
+        removed,
+        stats
+    }
 }

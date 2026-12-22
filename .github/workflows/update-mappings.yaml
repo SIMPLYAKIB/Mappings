@@ -40,20 +40,22 @@ jobs:
         run: pnpm run update-mappings
         timeout-minutes: 18
 
-      - name: Commit and push mappings.json
+      - name: Commit and push mappings.json and totalentry.json
         timeout-minutes: 2
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
 
-          if [ ! -f ./data/mappings.json ]; then
-            echo "data/mappings.json not found, skipping commit."
+          if [ ! -f ./data/mappings.json ] && [ ! -f ./data/totalentry.json ]; then
+            echo "No output files found, skipping commit."
             exit 0
           fi
 
-          git add './data/mappings.json'
+          [ -f ./data/mappings.json ] && git add './data/mappings.json'
+          [ -f ./data/totalentry.json ] && git add './data/totalentry.json'
+
           if git diff --cached --quiet; then
-            echo "No changes to data/mappings.json, skipping commit."
+            echo "No changes to mappings or totalentry, skipping commit."
             exit 0
           fi
 
@@ -69,3 +71,12 @@ jobs:
             echo "Push attempt $i failed, retrying in 5s..."
             sleep 5
           done
+
+      - name: Check raw URL entry total
+        timeout-minutes: 1
+        run: |
+          BRANCH="${GITHUB_REF_NAME:-main}"
+          RAW_URL="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${BRANCH}/data/totalentry.json"
+          echo "Checking raw URL: $RAW_URL"
+          curl -fsSL "$RAW_URL" || cat ./data/totalentry.json
+
