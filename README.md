@@ -230,29 +230,21 @@ pnpm install
 MYANIMELIST_TOKEN=your_mal_token pnpm run update-mappings
 ```
 
-To serve `data/mappings.json` locally on port `3000`:
-
-```bash
-pnpm start
-```
-
 ---
 
 ## Credits
 
 - **Creator & Maintainer:** **SIMPLYAKIB**
-- **Workflow & API Mapping Sources:**
-  - **[cplieger/animap](https://github.com/cplieger/animap)** — Ordered TVDB episode and split-part mapping (`Tvdb_Season` & `replica-anizip`)
-  - **[Anime-Lists/anime-lists](https://github.com/Anime-Lists/anime-lists)** — XML `<mapping-list>` rules and TMDB season/episode mapping (`Tmdb_Season` & `replica-anizip`)
+- **Workflow Mapping Sources:**
+  - **[cplieger/animap](https://github.com/cplieger/animap)** — Ordered TVDB episode and split-part mapping (`Tvdb_Season`)
+  - **[Anime-Lists/anime-lists](https://github.com/Anime-Lists/anime-lists)** — XML `<mapping-list>` rules and TMDB season/episode mapping (`Tmdb_Season`)
   - **[Fribb Anime Lists](https://github.com/Fribb/anime-lists)** — Cross-platform IDs (MAL, AniList, AniDB, Kitsu, TVDB, TMDB, IMDb, Simkl, Anime-Planet, AniSearch, LiveChart, AnimeNewsNetwork, AnimeCountdown)
   - **[nattadasu AnimeAPI](https://github.com/nattadasu/animeApi)** — Additional cross-platform ID lookup and backfill
   - **[kawaiioverflow ARM](https://github.com/kawaiioverflow/arm)** — AniList ↔ MyAnimeList ID bridge
-  - **[AniBridge Mappings](https://github.com/anibridge/anibridge-mappings)** — Base IDs and lowest-priority fallback mapping
-- **Metadata & Reference APIs:**
-  - **[AniList](https://anilist.co)** — GraphQL API for titles, format/type, episode counts, cover/banner art, and adult flag
+  - **[AniBridge Mappings](https://github.com/anibridge/anibridge-mappings)** — Base IDs and season mapping fallback
+- **Metadata APIs:**
+  - **[AniList](https://anilist.co)** — GraphQL API for resolving missing anime types
   - **[MyAnimeList](https://myanimelist.net)** — API v2 fallback for missing anime types
-  - **[TheTVDB](https://thetvdb.com)** — API v4 for episode titles, air dates, runtimes, overviews, and artwork (`replica-anizip`)
-  - **[ani.zip](https://ani.zip)** — Reference JSON format compatibility for the `replica-anizip` `/api/mappings` endpoint
 
 ---
 

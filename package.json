@@ -18,26 +18,10 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "node replica-anizip/server.js",
-    "build": "vite build --config replica-anizip/vite.config.ts",
-    "start": "node replica-anizip/server.js",
     "update-mappings": "node update-mappings.js"
   },
   "keywords": ["anime", "schedule", "episode-feed", "dub", "sub", "hentai", "automation"],
   "dependencies": {
-    "@tailwindcss/vite": "^4.3.5",
-    "@types/express": "^5.0.6",
-    "@types/node": "^26.6.12",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.4.0",
-    "bottleneck": "^2.19.5",
-    "express": "^5.3.0",
-    "lucide-react": "^1.96.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "tailwindcss": "^4.3.5",
-    "typescript": "^7.1.2",
-    "vite": "^8.4.5"
+    "bottleneck": "^2.19.5"
   }
 }
