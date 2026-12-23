@@ -17,7 +17,9 @@ export const SOURCES = {
     anibridge: 'https://github.com/anibridge/anibridge-mappings/releases/latest/download/mappings.json',
     fribb: 'https://raw.githubusercontent.com/Fribb/anime-lists/master/anime-list-full.json',
     animeapi: 'https://raw.githubusercontent.com/nattadasu/animeApi/refs/heads/v3/database/animeapi.json',
-    arm: 'https://raw.githubusercontent.com/kawaiioverflow/arm/refs/heads/master/arm.json'
+    arm: 'https://raw.githubusercontent.com/kawaiioverflow/arm/refs/heads/master/arm.json',
+    animap: 'https://github.com/cplieger/animap/releases/latest/download/animap.json',
+    animeListsXml: 'https://raw.githubusercontent.com/Anime-Lists/anime-lists/master/anime-list-master.xml'
 }
 
 const UNIQUE_ID_KEYS = [
@@ -74,63 +76,412 @@ export function normalizeType(raw) {
     }
 }
 
-/**
- * Parses an Anibridge right-hand side episode range string such as:
- * "3", "1-24", "25-", "1-25|2", "1-15,17-22,24-26"
- */
-export function parseAnibridgeEpisodeRange(raw) {
-    if (raw === null || raw === undefined) return null
+function parseAnibridgeRangeParts(raw) {
+    if (raw === null || raw === undefined) return []
     const str = String(raw).trim()
-    if (!str) return null
+    if (!str) return []
 
-    const parts = str.split(',').map(p => p.trim()).filter(Boolean)
-    let minStart = Infinity
-    let maxEnd = -Infinity
-    let openEnded = false
-
-    for (const part of parts) {
-        // Strip ratio/stride suffix like "|2" or "|-2"
-        const rangePart = part.split('|')[0].trim()
+    const parts = []
+    for (const token of str.split(',')) {
+        const rangePart = token.split('|')[0].trim()
         if (!rangePart) continue
 
         if (rangePart.includes('-')) {
             const [startStr, endStr] = rangePart.split('-')
-            const startNum = Number(startStr)
-            if (!Number.isInteger(startNum) || startNum < 0) continue
-            minStart = Math.min(minStart, startNum)
+            const start = Number(startStr)
+            if (!Number.isInteger(start) || start < 0) continue
             if (endStr === '' || endStr === undefined) {
-                openEnded = true
+                parts.push({ start, end: null })
             } else {
-                const endNum = Number(endStr)
-                if (Number.isInteger(endNum) && endNum >= 0) {
-                    maxEnd = Math.max(maxEnd, endNum)
+                const end = Number(endStr)
+                if (Number.isInteger(end) && end >= start) {
+                    parts.push({ start, end })
                 }
             }
         } else {
             const single = Number(rangePart)
-            if (!Number.isInteger(single) || single < 0) continue
-            minStart = Math.min(minStart, single)
-            maxEnd = Math.max(maxEnd, single)
+            if (Number.isInteger(single) && single >= 0) {
+                parts.push({ start: single, end: single })
+            }
+        }
+    }
+    return parts
+}
+
+/**
+ * Compresses episode mappings ordered by source episode number into sequential
+ * `{ season, start, end }` segments without collapsing non-contiguous seasons.
+ */
+export function compressOrderedEpisodePairs(pairs) {
+    if (!Array.isArray(pairs) || pairs.length === 0) return null
+    const sorted = pairs
+        .filter(p =>
+            p &&
+            Number.isInteger(p.srcEp) &&
+            Number.isInteger(p.season) && p.season >= 0 &&
+            Number.isInteger(p.episode) && p.episode >= 0
+        )
+        .sort((a, b) => a.srcEp - b.srcEp)
+
+    if (sorted.length === 0) return null
+
+    const segments = []
+    for (const p of sorted) {
+        const prev = segments[segments.length - 1]
+        if (
+            prev &&
+            prev.season === p.season &&
+            prev._lastSrc !== null &&
+            p.srcEp === prev._lastSrc + 1 &&
+            prev.end !== null &&
+            p.episode === prev.end + 1
+        ) {
+            prev.end = p.episode
+            prev._lastSrc = p.srcEp
+        } else if (prev && prev._lastSrc === p.srcEp) {
+            continue
+        } else {
+            segments.push({ season: p.season, start: p.episode, end: p.episode, _lastSrc: p.srcEp })
         }
     }
 
-    if (!Number.isFinite(minStart)) return null
+    return segments.map(({ season, start, end }) => ({ season, start, end }))
+}
+
+function buildOrderedAnibridgeSegments(rawEntries) {
+    if (!rawEntries || rawEntries.length === 0) return null
+    const expanded = []
+    for (const item of rawEntries) {
+        const srcParts = parseAnibridgeRangeParts(item.lhs)
+        const dstParts = parseAnibridgeRangeParts(item.rhs)
+        if (srcParts.length === 0 || dstParts.length === 0) continue
+
+        if (srcParts.length === dstParts.length) {
+            for (let i = 0; i < srcParts.length; i++) {
+                expanded.push({
+                    srcStart: srcParts[i].start,
+                    srcEnd: srcParts[i].end,
+                    season: item.season,
+                    start: dstParts[i].start,
+                    end: dstParts[i].end
+                })
+            }
+        } else {
+            const srcMin = Math.min(...srcParts.map(p => p.start))
+            const srcMax = srcParts.some(p => p.end === null) ? null : Math.max(...srcParts.map(p => p.end))
+            const dstMin = Math.min(...dstParts.map(p => p.start))
+            const dstMax = dstParts.some(p => p.end === null) ? null : Math.max(...dstParts.map(p => p.end))
+            expanded.push({
+                srcStart: srcMin,
+                srcEnd: srcMax,
+                season: item.season,
+                start: dstMin,
+                end: dstMax
+            })
+        }
+    }
+
+    if (expanded.length === 0) return null
+    expanded.sort((a, b) => a.srcStart - b.srcStart || (a.srcEnd ?? Infinity) - (b.srcEnd ?? Infinity))
+
+    const segments = []
+    for (const cur of expanded) {
+        const prev = segments[segments.length - 1]
+        if (
+            prev &&
+            prev.season === cur.season &&
+            prev._srcEnd !== null &&
+            cur.srcStart === prev._srcEnd + 1 &&
+            prev.end !== null &&
+            cur.start === prev.end + 1
+        ) {
+            prev.end = cur.end
+            prev._srcEnd = cur.srcEnd
+        } else {
+            segments.push({
+                season: cur.season,
+                start: cur.start,
+                end: cur.end,
+                _srcEnd: cur.srcEnd
+            })
+        }
+    }
+
+    return segments.map(({ season, start, end }) => ({ season, start, end }))
+}
+
+function parseXmlAttrs(attrString) {
+    const attrs = {}
+    const re = /([a-zA-Z0-9_:-]+)="([^"]*)"/g
+    let m
+    while ((m = re.exec(attrString)) !== null) {
+        attrs[m[1]] = m[2]
+    }
+    return attrs
+}
+
+function parseXmlInt(value) {
+    if (value === undefined || value === null || value === '') return null
+    const num = Number(value)
+    return Number.isInteger(num) ? num : null
+}
+
+function parseXmlSeason(value) {
+    if (value === undefined || value === null || value === '') return null
+    if (value.toLowerCase() === 'a') return 'a'
+    return parseXmlInt(value)
+}
+
+function parseXmlPairList(body) {
+    const pairs = []
+    if (!body) return pairs
+    for (const token of body.split(';')) {
+        const trimmed = token.trim()
+        if (!trimmed) continue
+        const [srcStr, dstStr] = trimmed.split('-')
+        const src = parseXmlInt(srcStr)
+        const dst = parseXmlInt(dstStr)
+        if (src !== null && dst !== null) pairs.push({ src, dst })
+    }
+    return pairs
+}
+
+function parseAnimeListsXml(xmlText) {
+    const byAnidb = new Map()
+    if (!xmlText) return byAnidb
+    const animeRe = /<anime\b([^>]*)>([\s\S]*?)<\/anime>/g
+    let match
+
+    while ((match = animeRe.exec(xmlText)) !== null) {
+        const attrs = parseXmlAttrs(match[1] || '')
+        const body = match[2] || ''
+        const anidbId = toPositiveInt(attrs.anidbid)
+        if (anidbId === null) continue
+
+        const mappingListMatch = body.match(/<mapping-list>([\s\S]*?)<\/mapping-list>/)
+        const rules = []
+        if (mappingListMatch) {
+            const ruleRe = /<mapping\b([^>]*?)(?:\/>|>([\s\S]*?)<\/mapping>)/g
+            let rm
+            while ((rm = ruleRe.exec(mappingListMatch[1])) !== null) {
+                const rAttrs = parseXmlAttrs(rm[1] || '')
+                rules.push({
+                    anidbSeason: parseXmlInt(rAttrs.anidbseason),
+                    tvdbSeason: parseXmlSeason(rAttrs.tvdbseason),
+                    tmdbSeason: parseXmlSeason(rAttrs.tmdbseason),
+                    start: parseXmlInt(rAttrs.start),
+                    end: parseXmlInt(rAttrs.end),
+                    offset: parseXmlInt(rAttrs.offset) ?? 0,
+                    pairs: parseXmlPairList((rm[2] || '').trim())
+                })
+            }
+        }
+
+        byAnidb.set(anidbId, {
+            anidbId,
+            tvdbId: toPositiveInt(attrs.tvdbid),
+            defaultTvdbSeason: parseXmlSeason(attrs.defaulttvdbseason),
+            episodeOffset: parseXmlInt(attrs.episodeoffset) ?? 0,
+            tmdbTvId: toPositiveInt(attrs.tmdbtv),
+            tmdbSeason: parseXmlSeason(attrs.tmdbseason),
+            tmdbOffset: parseXmlInt(attrs.tmdboffset) ?? 0,
+            rules
+        })
+    }
+
+    return byAnidb
+}
+
+function resolveXmlRegularEpisode(xmlEntry, target, epNum) {
+    if (!xmlEntry) return null
+    const seasonField = target === 'tmdb' ? 'tmdbSeason' : 'tvdbSeason'
+
+    for (const rule of xmlEntry.rules) {
+        if (rule.anidbSeason !== 1) continue
+        const dstSeason = rule[seasonField]
+        if (typeof dstSeason !== 'number' || dstSeason < 0) continue
+        for (const pair of rule.pairs) {
+            if (pair.src === epNum) {
+                return pair.dst > 0 ? { season: dstSeason, episode: pair.dst } : null
+            }
+        }
+    }
+
+    for (const rule of xmlEntry.rules) {
+        if (rule.anidbSeason !== 1) continue
+        const dstSeason = rule[seasonField]
+        if (typeof dstSeason !== 'number' || dstSeason < 0 || rule.start === null) continue
+        if (epNum >= rule.start && (rule.end === null || epNum <= rule.end)) {
+            const ep = epNum + rule.offset
+            return ep >= 0 ? { season: dstSeason, episode: ep } : null
+        }
+    }
+
+    const defaultSeason = target === 'tmdb' ? xmlEntry.tmdbSeason : xmlEntry.defaultTvdbSeason
+    const globalOffset = target === 'tmdb' ? xmlEntry.tmdbOffset : xmlEntry.episodeOffset
+    if (typeof defaultSeason === 'number' && defaultSeason >= 0) {
+        const ep = epNum + globalOffset
+        return ep >= 0 ? { season: defaultSeason, episode: ep } : null
+    }
+    return null
+}
+
+function buildOrderedSegmentsFromAnimap(animapEntry, animapAnimeById) {
+    if (!animapEntry?.parts?.length) return { tvdbSegments: null, maxRegularEp: 0, tvdbId: null }
+    const pairs = []
+    let maxRegularEp = 0
+    let tvdbId = null
+
+    for (const part of animapEntry.parts) {
+        if (part.kind !== 'regular') continue
+        const anime = animapAnimeById.get(part.anidb_id)
+        if (!anime) continue
+        if (tvdbId === null && Number.isInteger(anime.tvdb_id) && anime.tvdb_id > 0) {
+            tvdbId = anime.tvdb_id
+        }
+        const pStart = part.start ?? -Infinity
+        const pEnd = part.end ?? Infinity
+
+        for (const block of anime.episodes || []) {
+            if (block.kind !== 'regular') continue
+            const oStart = Math.max(block.start, pStart)
+            const oEnd = Math.min(block.end, pEnd)
+            if (oStart > oEnd) continue
+            if (oEnd > maxRegularEp) maxRegularEp = oEnd
+
+            const tvdbEntry = Array.isArray(block.tvdb) && block.tvdb.length > 0 ? block.tvdb[0] : null
+            if (!tvdbEntry || !Number.isInteger(tvdbEntry.season) || tvdbEntry.season < 0) continue
+
+            for (let srcEp = oStart; srcEp <= oEnd; srcEp++) {
+                const blockOffset = srcEp - block.start
+                const tvdbEp = tvdbEntry.episode + blockOffset
+                if (Number.isInteger(tvdbEp) && tvdbEp >= 0) {
+                    pairs.push({ srcEp, season: tvdbEntry.season, episode: tvdbEp })
+                }
+            }
+        }
+    }
+
     return {
-        start: minStart,
-        end: openEnded ? null : (Number.isFinite(maxEnd) ? maxEnd : minStart)
+        tvdbSegments: compressOrderedEpisodePairs(pairs),
+        maxRegularEp,
+        tvdbId
     }
 }
 
-function mergeSeasonRanges(existing, incoming) {
-    if (!incoming) return existing
-    if (!existing) return { ...incoming }
-    const start = existing.start === null ? incoming.start
-        : incoming.start === null ? existing.start
-        : Math.min(existing.start, incoming.start)
-    const end = (existing.end === null || incoming.end === null)
-        ? null
-        : Math.max(existing.end, incoming.end)
-    return { start, end }
+function buildOrderedSegmentsFromXml(xmlEntry, target, maxEpHint = 0) {
+    if (!xmlEntry) return null
+    const seasonField = target === 'tmdb' ? 'tmdbSeason' : 'tvdbSeason'
+    let maxEp = maxEpHint || 0
+    let hasRule = false
+
+    for (const rule of xmlEntry.rules) {
+        if (rule.anidbSeason !== 1) continue
+        const dstSeason = rule[seasonField]
+        if (typeof dstSeason !== 'number' || dstSeason < 0) continue
+        hasRule = true
+        if (rule.end !== null && rule.end > maxEp) maxEp = rule.end
+        if (rule.start !== null && rule.start > maxEp) maxEp = rule.start
+        for (const p of rule.pairs) {
+            if (p.src > maxEp) maxEp = p.src
+        }
+    }
+
+    if (maxEp > 0) {
+        const pairs = []
+        for (let ep = 1; ep <= maxEp; ep++) {
+            const resolved = resolveXmlRegularEpisode(xmlEntry, target, ep)
+            if (resolved) pairs.push({ srcEp: ep, season: resolved.season, episode: resolved.episode })
+        }
+        const compressed = compressOrderedEpisodePairs(pairs)
+        if (compressed) return compressed
+    }
+
+    if (!hasRule) {
+        const defaultSeason = target === 'tmdb' ? xmlEntry.tmdbSeason : xmlEntry.defaultTvdbSeason
+        const globalOffset = target === 'tmdb' ? xmlEntry.tmdbOffset : xmlEntry.episodeOffset
+        if (typeof defaultSeason === 'number' && defaultSeason >= 0) {
+            return [{ season: defaultSeason, start: Math.max(1, 1 + globalOffset), end: null }]
+        }
+    }
+
+    return null
+}
+
+export function applyOrderedSeasonSegments(entries, animapData, xmlText) {
+    const animapByAl = new Map()
+    const animapByMal = new Map()
+    const animapByAnidb = new Map()
+    const animapAnimeById = new Map()
+
+    if (animapData) {
+        for (const a of animapData.anime || []) {
+            animapAnimeById.set(a.anidb_id, a)
+        }
+        for (const e of animapData.entries || []) {
+            if (e.anilist_id) animapByAl.set(e.anilist_id, e)
+            for (const malId of e.ids?.mal || []) {
+                if (!animapByMal.has(malId)) animapByMal.set(malId, e)
+            }
+            for (const adbId of e.ids?.anidb || []) {
+                if (!animapByAnidb.has(adbId)) animapByAnidb.set(adbId, e)
+            }
+        }
+    }
+
+    const xmlByAnidb = parseAnimeListsXml(xmlText)
+    let tvdbFromAnimap = 0
+    let tvdbFromXml = 0
+    let tmdbFromXml = 0
+
+    for (const entry of entries) {
+        if (entry.Type === 'Movie') continue
+
+        const animapEntry =
+            (entry.Anilist_Id && animapByAl.get(entry.Anilist_Id)) ||
+            (entry.MyAnimeList_Id && animapByMal.get(entry.MyAnimeList_Id)) ||
+            (entry.AniDb_Id && animapByAnidb.get(entry.AniDb_Id)) ||
+            null
+
+        const xmlEntry = entry.AniDb_Id ? xmlByAnidb.get(entry.AniDb_Id) : null
+        let maxRegularEp = 0
+        let tvdbSetByAnimap = false
+
+        if (animapEntry) {
+            const { tvdbSegments, maxRegularEp: animapMax, tvdbId } = buildOrderedSegmentsFromAnimap(animapEntry, animapAnimeById)
+            maxRegularEp = animapMax
+            const tvdbCompatible = !entry.Tvdb_Id || !tvdbId || entry.Tvdb_Id === tvdbId
+            if (tvdbSegments && tvdbCompatible) {
+                entry.Tvdb_Season = tvdbSegments
+                tvdbFromAnimap++
+                tvdbSetByAnimap = true
+            }
+        }
+
+        if (xmlEntry) {
+            const currentTvdb = entry._meta?.tvdbShowId ?? entry.Tvdb_Id
+            const xmlTvdbCompatible = !currentTvdb || !xmlEntry.tvdbId || currentTvdb === xmlEntry.tvdbId
+            if (xmlTvdbCompatible && !tvdbSetByAnimap) {
+                const xmlTvdbSegments = buildOrderedSegmentsFromXml(xmlEntry, 'tvdb', maxRegularEp)
+                if (xmlTvdbSegments) {
+                    entry.Tvdb_Season = xmlTvdbSegments
+                    tvdbFromXml++
+                }
+            }
+
+            const currentTmdb = entry._meta?.tmdbShowId ?? entry.Tmdb_Id
+            const xmlTmdbCompatible = !currentTmdb || !xmlEntry.tmdbTvId || currentTmdb === xmlEntry.tmdbTvId
+            if (xmlTmdbCompatible && xmlEntry.tmdbTvId) {
+                const xmlTmdbSegments = buildOrderedSegmentsFromXml(xmlEntry, 'tmdb', maxRegularEp)
+                if (xmlTmdbSegments) {
+                    entry.Tmdb_Season = xmlTmdbSegments
+                    tmdbFromXml++
+                }
+            }
+        }
+    }
+
+    console.log(`Ordered season segments updated: TVDB=${tvdbFromAnimap} (animap) + ${tvdbFromXml} (XML), TMDB=${tmdbFromXml} (XML).`)
 }
 
 function createEmptyRecord() {
@@ -249,145 +600,116 @@ export class MappingStore {
     }
 }
 
-const ALL_ID_FIELDS = [
-    'Anilist_Id',
-    'MyAnimeList_Id',
-    'AniDb_Id',
-    'Kitsu_Id',
-    'Tmdb_Id',
-    'Tvdb_Id',
-    'Imdb_Id',
-    'Simkl_Id',
-    'AnimePlanet_Id',
-    'AniSearch_Id',
-    'LiveChart_Id',
-    'AnimeNewsNetwork_Id',
-    'AnimeCountdown_Id'
-]
+function parseAnibridgeEntry(topKey, subMap) {
+    const candidate = createEmptyRecord()
+    const tmdbRangeEntries = []
+    const tvdbRangeEntries = []
 
-function buildMultiEntryIndex(entries) {
-    const index = new Map(ALL_ID_FIELDS.map(field => [field, new Map()]))
-    for (const entry of entries) {
-        for (const field of ALL_ID_FIELDS) {
-            const val = entry[field]
-            if (val === null || val === undefined) continue
-            const map = index.get(field)
-            if (!map.has(val)) map.set(val, [])
-            map.get(val).push(entry)
-        }
-    }
-    return index
-}
-
-function parseAnibridgeTopKey(keyStr) {
-    if (!keyStr || typeof keyStr !== 'string') return null
-    const parts = keyStr.split(':')
-    const prefix = parts[0]
-
-    if (prefix === 'anilist') {
-        const value = toPositiveInt(parts[1])
-        return value !== null ? { field: 'Anilist_Id', value } : null
-    }
-    if (prefix === 'mal') {
-        const value = toPositiveInt(parts[1])
-        return value !== null ? { field: 'MyAnimeList_Id', value } : null
-    }
-    if (prefix === 'anidb') {
-        const value = toPositiveInt(parts[1])
-        return value !== null ? { field: 'AniDb_Id', value } : null
-    }
-    if (prefix === 'imdb_movie') {
-        const value = toNonEmptyString(parts[1])
-        return value !== null ? { field: 'Imdb_Id', value } : null
-    }
-    if (prefix === 'tmdb_movie') {
-        const value = toPositiveInt(parts[1])
-        return value !== null ? { field: 'Tmdb_Id', value } : null
-    }
-    if (prefix === 'tvdb_movie') {
-        const value = toPositiveInt(parts[1])
-        return value !== null ? { field: 'Tvdb_Id', value } : null
-    }
-    return null
-}
-
-function extractAnibridgeSeasonsByShow(subMap) {
-    const tvdbByShow = new Map()
-    const tmdbByShow = new Map()
-
-    if (!subMap || typeof subMap !== 'object') {
-        return { tvdbByShow, tmdbByShow }
-    }
-
-    const subEntries = Object.entries(subMap).sort(([a], [b]) => a.localeCompare(b))
-    for (const [subKey, rangeObj] of subEntries) {
-        if (!rangeObj || typeof rangeObj !== 'object') continue
-        const parts = subKey.split(':')
+    const applyKey = (keyStr, rangeObj = null) => {
+        const parts = keyStr.split(':')
         const prefix = parts[0]
-        if (prefix !== 'tvdb_show' && prefix !== 'tmdb_show') continue
 
-        const showId = toPositiveInt(parts[1])
-        const seasonMatch = parts[2]?.match(/^s(\d+)$/i)
-        if (showId === null || !seasonMatch) continue
-
-        const seasonKey = String(Number(seasonMatch[1]))
-        let merged = null
-        for (const rhs of Object.values(rangeObj)) {
-            merged = mergeSeasonRanges(merged, parseAnibridgeEpisodeRange(rhs))
+        if (prefix === 'anilist') {
+            if (candidate.Anilist_Id === null) candidate.Anilist_Id = toPositiveInt(parts[1])
+        } else if (prefix === 'mal') {
+            if (candidate.MyAnimeList_Id === null) candidate.MyAnimeList_Id = toPositiveInt(parts[1])
+        } else if (prefix === 'anidb') {
+            // Prioritize :R over :S/:O if multiple exist
+            const id = toPositiveInt(parts[1])
+            const kind = parts[2]
+            if (id !== null && (candidate.AniDb_Id === null || kind === 'R')) {
+                candidate.AniDb_Id = id
+            }
+        } else if (prefix === 'imdb_movie') {
+            if (candidate.Imdb_Id === null) candidate.Imdb_Id = toNonEmptyString(parts[1])
+        } else if (prefix === 'tmdb_movie') {
+            const id = toPositiveInt(parts[1])
+            if (id !== null && candidate._meta.tmdbMovieId === null) {
+                candidate._meta.tmdbMovieId = id
+            }
+        } else if (prefix === 'tvdb_movie') {
+            const id = toPositiveInt(parts[1])
+            if (id !== null && candidate._meta.tvdbMovieId === null) {
+                candidate._meta.tvdbMovieId = id
+            }
+        } else if (prefix === 'tmdb_show') {
+            const showId = toPositiveInt(parts[1])
+            const seasonMatch = parts[2]?.match(/^s(\d+)$/i)
+            if (showId !== null) {
+                if (candidate._meta.tmdbShowId === null) candidate._meta.tmdbShowId = showId
+                if (seasonMatch && showId === candidate._meta.tmdbShowId && rangeObj && typeof rangeObj === 'object') {
+                    const season = Number(seasonMatch[1])
+                    for (const [lhs, rhs] of Object.entries(rangeObj)) {
+                        tmdbRangeEntries.push({ season, lhs, rhs })
+                    }
+                }
+            }
+        } else if (prefix === 'tvdb_show') {
+            const showId = toPositiveInt(parts[1])
+            const seasonMatch = parts[2]?.match(/^s(\d+)$/i)
+            if (showId !== null) {
+                if (candidate._meta.tvdbShowId === null) candidate._meta.tvdbShowId = showId
+                if (seasonMatch && showId === candidate._meta.tvdbShowId && rangeObj && typeof rangeObj === 'object') {
+                    const season = Number(seasonMatch[1])
+                    for (const [lhs, rhs] of Object.entries(rangeObj)) {
+                        tvdbRangeEntries.push({ season, lhs, rhs })
+                    }
+                }
+            }
         }
-        if (!merged) continue
-
-        const targetMap = prefix === 'tvdb_show' ? tvdbByShow : tmdbByShow
-        if (!targetMap.has(showId)) targetMap.set(showId, {})
-        const seasons = targetMap.get(showId)
-        seasons[seasonKey] = mergeSeasonRanges(seasons[seasonKey], merged)
     }
 
-    return { tvdbByShow, tmdbByShow }
+    applyKey(topKey, null)
+    if (subMap && typeof subMap === 'object') {
+        const subEntries = Object.entries(subMap).sort(([a], [b]) => a.localeCompare(b))
+        for (const [subKey, rangeObj] of subEntries) {
+            applyKey(subKey, rangeObj)
+        }
+    }
+
+    candidate.Tmdb_Season = buildOrderedAnibridgeSegments(tmdbRangeEntries)
+    candidate.Tvdb_Season = buildOrderedAnibridgeSegments(tvdbRangeEntries)
+    candidate.Tmdb_Id = candidate._meta.tmdbShowId ?? candidate._meta.tmdbMovieId
+    candidate.Tvdb_Id = candidate._meta.tvdbShowId ?? candidate._meta.tvdbMovieId
+
+    return candidate
 }
 
-/**
- * Walks AniBridge entries strictly top to bottom in file order.
- * Searches Step 1 entries using ONLY each entry's top key ID (no hardcoded ID priority config).
- * Only fills Tvdb_Season / Tmdb_Season when still null so the top match wins.
- */
-export function applyAnibridgeSeasons(entries, anibridgeData) {
-    const index = buildMultiEntryIndex(entries)
-    let tvdbFilled = 0
-    let tmdbFilled = 0
+export function processAnibridgeMappings(store, anibridgeData) {
+    const keys = Object.keys(anibridgeData).filter(k => k !== '$meta')
 
-    for (const [topKey, subMap] of Object.entries(anibridgeData)) {
-        if (topKey === '$meta' || !subMap || typeof subMap !== 'object') continue
-
-        const top = parseAnibridgeTopKey(topKey)
-        if (!top) continue
-
-        const targets = index.get(top.field)?.get(top.value)
-        if (!targets || targets.length === 0) continue
-
-        const { tvdbByShow, tmdbByShow } = extractAnibridgeSeasonsByShow(subMap)
-        if (tvdbByShow.size === 0 && tmdbByShow.size === 0) continue
-
-        for (const target of targets) {
-            if (target.Tvdb_Season === null && tvdbByShow.size > 0) {
-                const chosen = (target.Tvdb_Id !== null && tvdbByShow.has(target.Tvdb_Id))
-                    ? tvdbByShow.get(target.Tvdb_Id)
-                    : tvdbByShow.values().next().value
-                target.Tvdb_Season = sortSeasonMap(chosen)
-                tvdbFilled++
-            }
-
-            if (target.Tmdb_Season === null && tmdbByShow.size > 0) {
-                const chosen = (target.Tmdb_Id !== null && tmdbByShow.has(target.Tmdb_Id))
-                    ? tmdbByShow.get(target.Tmdb_Id)
-                    : tmdbByShow.values().next().value
-                target.Tmdb_Season = sortSeasonMap(chosen)
-                tmdbFilled++
-            }
-        }
+    // 1. Primary pass: anilist:* entries
+    for (const key of keys) {
+        if (!key.startsWith('anilist:')) continue
+        const candidate = parseAnibridgeEntry(key, anibridgeData[key])
+        store.merge(candidate)
     }
 
-    return { tvdbFilled, tmdbFilled }
+    // 2. Secondary pass: mal:* entries
+    for (const key of keys) {
+        if (!key.startsWith('mal:')) continue
+        const candidate = parseAnibridgeEntry(key, anibridgeData[key])
+        store.merge(candidate)
+    }
+
+    // 3. Tertiary pass: anidb:* entries (:R before :S/:O)
+    const anidbKeys = keys
+        .filter(k => k.startsWith('anidb:'))
+        .sort((a, b) => {
+            const aIsR = a.endsWith(':R') ? 0 : 1
+            const bIsR = b.endsWith(':R') ? 0 : 1
+            return aIsR - bIsR
+        })
+
+    for (const key of anidbKeys) {
+        const candidate = parseAnibridgeEntry(key, anibridgeData[key])
+        // Only merge/create if it has anilist or mal, or its AniDb_Id is not yet claimed
+        if (candidate.Anilist_Id !== null || candidate.MyAnimeList_Id !== null) {
+            store.merge(candidate)
+        } else if (candidate.AniDb_Id !== null && !store.indexes.get('AniDb_Id').has(candidate.AniDb_Id)) {
+            store.merge(candidate)
+        }
+    }
 }
 
 function buildFribbOffsetMap(fribbList, idExtractor, seasonExtractor, offsetExtractor) {
@@ -412,9 +734,7 @@ function buildFribbOffsetMap(fribbList, idExtractor, seasonExtractor, offsetExtr
         const hasAnyOffset = items.some(x => x.rawOffset !== null)
         if (!hasAnyOffset) {
             for (const x of items) {
-                resultByIndex.set(x.index, {
-                    [String(x.season)]: { start: null, end: null }
-                })
+                resultByIndex.set(x.index, [{ season: x.season, start: null, end: null }])
             }
             continue
         }
@@ -433,9 +753,7 @@ function buildFribbOffsetMap(fribbList, idExtractor, seasonExtractor, offsetExtr
                     break
                 }
             }
-            resultByIndex.set(current.index, {
-                [String(current.season)]: { start, end }
-            })
+            resultByIndex.set(current.index, [{ season: current.season, start, end }])
         }
     }
 
@@ -465,39 +783,21 @@ function extractNonNegativeInt(value) {
     return Number.isInteger(num) && num >= 0 ? num : null
 }
 
-const FRIBB_ID_PARSERS = {
-    anidb_id: ['AniDb_Id', v => toPositiveInt(v)],
-    anilist_id: ['Anilist_Id', v => toPositiveInt(v)],
-    mal_id: ['MyAnimeList_Id', v => toPositiveInt(v)],
-    kitsu_id: ['Kitsu_Id', v => toPositiveInt(v)],
-    themoviedb_id: ['Tmdb_Id', (_v, item) => extractFribbTmdbId(item)],
-    tvdb_id: ['Tvdb_Id', v => toPositiveInt(v)],
-    imdb_id: ['Imdb_Id', (_v, item) => extractFribbImdbId(item)],
-    simkl_id: ['Simkl_Id', v => toPositiveInt(v)],
-    'anime-planet_id': ['AnimePlanet_Id', v => toNonEmptyString(v)],
-    anisearch_id: ['AniSearch_Id', v => toPositiveInt(v)],
-    livechart_id: ['LiveChart_Id', v => toPositiveInt(v)],
-    animenewsnetwork_id: ['AnimeNewsNetwork_Id', v => toPositiveInt(v)],
-    animecountdown_id: ['AnimeCountdown_Id', v => toPositiveInt(v)]
-}
-
-function getFribbTopSearchKey(item) {
-    for (const key of Object.keys(item)) {
-        const parser = FRIBB_ID_PARSERS[key]
-        if (!parser) continue
-        const [field, parseFn] = parser
-        const value = parseFn(item[key], item)
-        if (value !== null) {
-            return { field, value }
-        }
-    }
-    return null
-}
-
-/**
- * Step 1 helper: Maps IDs and Type from Fribb WITHOUT Tvdb_Season / Tmdb_Season.
- */
 export function processFribbMappings(store, fribbList) {
+    const tvdbSeasonByIndex = buildFribbOffsetMap(
+        fribbList,
+        item => toPositiveInt(item.tvdb_id),
+        item => extractNonNegativeInt(item.season?.tvdb),
+        item => extractNonNegativeInt(item.episode_offset?.tvdb)
+    )
+
+    const tmdbSeasonByIndex = buildFribbOffsetMap(
+        fribbList,
+        item => extractFribbTmdbId(item),
+        item => extractNonNegativeInt(item.season?.tmdb),
+        item => extractNonNegativeInt(item.episode_offset?.tmdb)
+    )
+
     for (let i = 0; i < fribbList.length; i++) {
         const item = fribbList[i]
         const candidate = createEmptyRecord()
@@ -515,8 +815,8 @@ export function processFribbMappings(store, fribbList) {
         candidate.AnimeNewsNetwork_Id = toPositiveInt(item.animenewsnetwork_id)
         candidate.AnimeCountdown_Id = toPositiveInt(item.animecountdown_id)
         candidate.Type = normalizeType(item.type)
-        candidate.Tvdb_Season = null
-        candidate.Tmdb_Season = null
+        candidate.Tvdb_Season = tvdbSeasonByIndex.get(i) ?? null
+        candidate.Tmdb_Season = tmdbSeasonByIndex.get(i) ?? null
 
         if (item.themoviedb_id?.movie !== undefined) {
             candidate._meta.tmdbMovieId = candidate.Tmdb_Id
@@ -530,57 +830,6 @@ export function processFribbMappings(store, fribbList) {
 
         store.merge(candidate)
     }
-}
-
-/**
- * Walks Fribb entries strictly top to bottom in array order.
- * Searches Step 1 entries using ONLY the first/top ID key present in each Fribb item object.
- * Only fills Tvdb_Season / Tmdb_Season when still null so earlier/top matches win.
- */
-export function applyFribbSeasons(entries, fribbList) {
-    const index = buildMultiEntryIndex(entries)
-
-    const tvdbSeasonByIndex = buildFribbOffsetMap(
-        fribbList,
-        item => toPositiveInt(item.tvdb_id),
-        item => extractNonNegativeInt(item.season?.tvdb),
-        item => extractNonNegativeInt(item.episode_offset?.tvdb)
-    )
-
-    const tmdbSeasonByIndex = buildFribbOffsetMap(
-        fribbList,
-        item => extractFribbTmdbId(item),
-        item => extractNonNegativeInt(item.season?.tmdb),
-        item => extractNonNegativeInt(item.episode_offset?.tmdb)
-    )
-
-    let tvdbFilled = 0
-    let tmdbFilled = 0
-
-    for (let i = 0; i < fribbList.length; i++) {
-        const tvdbSeason = tvdbSeasonByIndex.get(i) ?? null
-        const tmdbSeason = tmdbSeasonByIndex.get(i) ?? null
-        if (!tvdbSeason && !tmdbSeason) continue
-
-        const top = getFribbTopSearchKey(fribbList[i])
-        if (!top) continue
-
-        const targets = index.get(top.field)?.get(top.value)
-        if (!targets || targets.length === 0) continue
-
-        for (const target of targets) {
-            if (target.Tvdb_Season === null && tvdbSeason) {
-                target.Tvdb_Season = sortSeasonMap(tvdbSeason)
-                tvdbFilled++
-            }
-            if (target.Tmdb_Season === null && tmdbSeason) {
-                target.Tmdb_Season = sortSeasonMap(tmdbSeason)
-                tmdbFilled++
-            }
-        }
-    }
-
-    return { tvdbFilled, tmdbFilled }
 }
 
 export function processAnimeApiMappings(store, apiList) {
@@ -973,8 +1222,8 @@ export function finalizeEntries(rawEntries) {
         }
 
         if (!isMovie) {
-            out.Tvdb_Season = entry.Tvdb_Season && Object.keys(entry.Tvdb_Season).length > 0 ? entry.Tvdb_Season : null
-            out.Tmdb_Season = entry.Tmdb_Season && Object.keys(entry.Tmdb_Season).length > 0 ? entry.Tmdb_Season : null
+            out.Tvdb_Season = Array.isArray(entry.Tvdb_Season) && entry.Tvdb_Season.length > 0 ? entry.Tvdb_Season : null
+            out.Tmdb_Season = Array.isArray(entry.Tmdb_Season) && entry.Tmdb_Season.length > 0 ? entry.Tmdb_Season : null
         }
 
         return out
@@ -1128,11 +1377,19 @@ export function buildTracksStats(entries) {
     }
 }
 
-function sortSeasonMap(seasonObj) {
-    if (seasonObj === null || seasonObj === undefined || typeof seasonObj !== 'object') return seasonObj ?? null
+function sortSeasonMap(seasonVal) {
+    if (seasonVal === null || seasonVal === undefined) return null
+    if (Array.isArray(seasonVal)) {
+        return seasonVal.map(seg => ({
+            season: seg.season ?? null,
+            start: seg.start ?? null,
+            end: seg.end ?? null
+        }))
+    }
+    if (typeof seasonVal !== 'object') return seasonVal
     const sorted = {}
-    for (const key of Object.keys(seasonObj).sort((a, b) => Number(a) - Number(b))) {
-        const range = seasonObj[key]
+    for (const key of Object.keys(seasonVal).sort((a, b) => Number(a) - Number(b))) {
+        const range = seasonVal[key]
         sorted[key] = range && typeof range === 'object'
             ? { start: range.start ?? null, end: range.end ?? null }
             : range
@@ -1362,34 +1619,40 @@ export async function runMappingsWorker() {
     ])
     console.log(`Loaded ${previousEntries.length} existing entries for cache & comparison.`)
 
-    const [anibridgeData, fribbData, animeApiData, armData] = await Promise.all([
+    const [anibridgeData, fribbData, animeApiData, armData, animapData, xmlText] = await Promise.all([
         fetchSourceJson('AniBridge', SOURCES.anibridge),
         fetchSourceJson('Fribb anime-lists', SOURCES.fribb),
         fetchSourceJson('AnimeAPI', SOURCES.animeapi),
-        fetchSourceJson('ARM', SOURCES.arm)
+        fetchSourceJson('ARM', SOURCES.arm),
+        fetchSourceJson('animap', SOURCES.animap).catch(err => {
+            console.warn(`animap unavailable (${err.message}); falling back to AniBridge/Fribb season order.`)
+            return null
+        }),
+        fetch(SOURCES.animeListsXml)
+            .then(res => (res.ok ? res.text() : null))
+            .catch(err => {
+                console.warn(`Anime-Lists XML unavailable (${err.message}); falling back to AniBridge/Fribb season order.`)
+                return null
+            })
     ])
 
     const store = new MappingStore()
 
-    console.log('Step 1a: Mapping IDs from Fribb anime-lists (no seasons yet)...')
+    console.log('Step 1: Processing AniBridge mappings...')
+    processAnibridgeMappings(store, anibridgeData)
+    console.log(`Entries after AniBridge: ${store.entries.length}`)
+
+    console.log('Step 2: Merging Fribb anime-lists...')
     processFribbMappings(store, fribbData)
-    console.log(`Entries after Fribb IDs: ${store.entries.length}`)
+    console.log(`Entries after Fribb: ${store.entries.length}`)
 
-    console.log('Step 1b: Merging IDs from AnimeAPI...')
+    console.log('Step 3: Merging AnimeAPI...')
     processAnimeApiMappings(store, animeApiData)
-    console.log(`Entries after AnimeAPI IDs: ${store.entries.length}`)
+    console.log(`Entries after AnimeAPI: ${store.entries.length}`)
 
-    console.log('Step 1c: Merging IDs from ARM (AniList & MAL IDs only)...')
+    console.log('Step 4: Merging ARM (AniList & MAL IDs only)...')
     processArmMappings(store, armData)
-    console.log(`Entries after ARM IDs: ${store.entries.length}`)
-
-    console.log('Step 2a: Mapping Tvdb_Season / Tmdb_Season from AniBridge (top-to-bottom by top key)...')
-    const abSeasonStats = applyAnibridgeSeasons(store.entries, anibridgeData)
-    console.log(`Seasons filled from AniBridge: TVDB=${abSeasonStats.tvdbFilled}, TMDB=${abSeasonStats.tmdbFilled}`)
-
-    console.log('Step 2b: Mapping remaining Tvdb_Season / Tmdb_Season offsets from Fribb (top-to-bottom by top key)...')
-    const frSeasonStats = applyFribbSeasons(store.entries, fribbData)
-    console.log(`Seasons filled from Fribb: TVDB=${frSeasonStats.tvdbFilled}, TMDB=${frSeasonStats.tmdbFilled}`)
+    console.log(`Entries after ARM: ${store.entries.length}`)
 
     const cacheHits = applyCachedTypes(store.entries, cachedTypeIndexes)
     console.log(`Applied cached formats from mappings.json: ${cacheHits} entries skipped API lookup.`)
@@ -1430,6 +1693,9 @@ export async function runMappingsWorker() {
     } else {
         console.log('No MyAnimeList format lookups needed.')
     }
+
+    console.log('Step 5: Applying ordered Tvdb_Season / Tmdb_Season segments...')
+    applyOrderedSeasonSegments(store.entries, animapData, xmlText)
 
     const freshEntries = finalizeEntries(store.entries)
     const { entries: finalEntries, changed, added, updated, removed } = reconcileWithExisting(freshEntries, previousEntries)
