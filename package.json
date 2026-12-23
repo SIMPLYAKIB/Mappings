@@ -1,26 +1,27 @@
 {
-  "name": "anischedule",
+  "name": "mappings",
   "version": "1.3.0",
   "main": "update-mappings.js",
   "type": "module",
-  "description": "A fully automated tool that fetches and organizes schedules and episode feeds for current airing anime, including dubs, subs, and hentai.",
-  "author": "RockinChaos",
+  "description": "A clean, automated anime ID and season mapping JSON dataset created and maintained by SIMPLYAKIB.",
+  "author": "SIMPLYAKIB",
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "https://github.com/RockinChaos/AniSchedule.git"
+    "url": "https://github.com/SIMPLYAKIB/Mappings.git"
   },
   "bugs": {
-    "url": "https://github.com/RockinChaos/AniSchedule/issues"
+    "url": "https://github.com/SIMPLYAKIB/Mappings/issues"
   },
-  "homepage": "https://github.com/RockinChaos/AniSchedule#readme",
+  "homepage": "https://github.com/SIMPLYAKIB/Mappings#readme",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
+    "dev": "node --input-type=module -e 'import http from \"http\"; const p = Number(process.env.PORT) || 3000; http.createServer((_req, res) => { res.writeHead(200, {\"Content-Type\": \"text/plain; charset=utf-8\"}); res.end(\"Mappings GitHub workflow repository (no UI or online API).\\n\"); }).listen(p, \"0.0.0.0\", () => console.log(\"Listening on \" + p));'",
     "update-mappings": "node update-mappings.js"
   },
-  "keywords": ["anime", "schedule", "episode-feed", "dub", "sub", "hentai", "automation"],
+  "keywords": ["anime", "mappings", "anilist", "mal", "tvdb", "tmdb", "automation"],
   "dependencies": {
     "bottleneck": "^2.19.5"
   }
