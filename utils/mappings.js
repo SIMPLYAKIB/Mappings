@@ -19,7 +19,8 @@ export const SOURCES = {
     animeapi: 'https://raw.githubusercontent.com/nattadasu/animeApi/refs/heads/v3/database/animeapi.json',
     arm: 'https://raw.githubusercontent.com/kawaiioverflow/arm/refs/heads/master/arm.json',
     animap: 'https://github.com/cplieger/animap/releases/latest/download/animap.json',
-    animeListsXml: 'https://raw.githubusercontent.com/Anime-Lists/anime-lists/master/anime-list-master.xml'
+    animeListsXml: 'https://raw.githubusercontent.com/Anime-Lists/anime-lists/master/anime-list-master.xml',
+    ongoingSub: 'https://raw.githubusercontent.com/SIMPLYAKIB/AnimeSchedules/refs/heads/main/data/sub.json'
 }
 
 const UNIQUE_ID_KEYS = [
@@ -482,6 +483,55 @@ export function applyOrderedSeasonSegments(entries, animapData, xmlText) {
     }
 
     console.log(`Ordered season segments updated: TVDB=${tvdbFromAnimap} (animap) + ${tvdbFromXml} (XML), TMDB=${tmdbFromXml} (XML).`)
+}
+
+export function collectOngoingAnilistIds(subList) {
+    const ongoingIds = new Set()
+    if (!Array.isArray(subList)) return ongoingIds
+    for (const item of subList) {
+        const alId = toPositiveInt(item?.id)
+        if (alId !== null) ongoingIds.add(alId)
+    }
+    return ongoingIds
+}
+
+export function applyOngoingOpenEnds(entries, ongoingAnilistIds) {
+    if (!ongoingAnilistIds || ongoingAnilistIds.size === 0) return { matched: 0, tvdbUpdated: 0, tmdbUpdated: 0 }
+    let matched = 0
+    let tvdbUpdated = 0
+    let tmdbUpdated = 0
+
+    for (const entry of entries) {
+        if (entry.Type === 'Movie') continue
+        const alId = toPositiveInt(entry.Anilist_Id)
+        if (alId === null || !ongoingAnilistIds.has(alId)) continue
+        matched++
+
+        if (Array.isArray(entry.Tvdb_Season) && entry.Tvdb_Season.length > 0) {
+            const lastIdx = entry.Tvdb_Season.length - 1
+            if (entry.Tvdb_Season[lastIdx].end !== null) {
+                entry.Tvdb_Season = [
+                    ...entry.Tvdb_Season.slice(0, lastIdx),
+                    { ...entry.Tvdb_Season[lastIdx], end: null }
+                ]
+                tvdbUpdated++
+            }
+        }
+
+        if (Array.isArray(entry.Tmdb_Season) && entry.Tmdb_Season.length > 0) {
+            const lastIdx = entry.Tmdb_Season.length - 1
+            if (entry.Tmdb_Season[lastIdx].end !== null) {
+                entry.Tmdb_Season = [
+                    ...entry.Tmdb_Season.slice(0, lastIdx),
+                    { ...entry.Tmdb_Season[lastIdx], end: null }
+                ]
+                tmdbUpdated++
+            }
+        }
+    }
+
+    console.log(`Ongoing schedules matched (AniList ID only): ${matched} entries (TVDB end->null: ${tvdbUpdated}, TMDB end->null: ${tmdbUpdated}).`)
+    return { matched, tvdbUpdated, tmdbUpdated }
 }
 
 function createEmptyRecord() {
@@ -1619,7 +1669,7 @@ export async function runMappingsWorker() {
     ])
     console.log(`Loaded ${previousEntries.length} existing entries for cache & comparison.`)
 
-    const [anibridgeData, fribbData, animeApiData, armData, animapData, xmlText] = await Promise.all([
+    const [anibridgeData, fribbData, animeApiData, armData, animapData, xmlText, ongoingSubData] = await Promise.all([
         fetchSourceJson('AniBridge', SOURCES.anibridge),
         fetchSourceJson('Fribb anime-lists', SOURCES.fribb),
         fetchSourceJson('AnimeAPI', SOURCES.animeapi),
@@ -1633,7 +1683,11 @@ export async function runMappingsWorker() {
             .catch(err => {
                 console.warn(`Anime-Lists XML unavailable (${err.message}); falling back to AniBridge/Fribb season order.`)
                 return null
-            })
+            }),
+        fetchSourceJson('AnimeSchedules ongoing sub', SOURCES.ongoingSub).catch(err => {
+            console.warn(`AnimeSchedules sub.json unavailable (${err.message}); skipping ongoing sub check.`)
+            return null
+        })
     ])
 
     const store = new MappingStore()
@@ -1698,6 +1752,8 @@ export async function runMappingsWorker() {
     applyOrderedSeasonSegments(store.entries, animapData, xmlText)
 
     const freshEntries = finalizeEntries(store.entries)
+    const ongoingAnilistIds = collectOngoingAnilistIds(ongoingSubData)
+    applyOngoingOpenEnds(freshEntries, ongoingAnilistIds)
     const { entries: finalEntries, changed, added, updated, removed } = reconcileWithExisting(freshEntries, previousEntries)
 
     const tracks = buildTracksStats(finalEntries)
