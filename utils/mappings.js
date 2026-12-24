@@ -33,7 +33,15 @@ const UNIQUE_ID_KEYS = [
     'AnimePlanet_Id',
     'AnimeNewsNetwork_Id',
     'AnimeCountdown_Id',
-    'Simkl_Id'
+    'Simkl_Id',
+    'Annict_Id',
+    'Notify_Id',
+    'Hikka_Id',
+    'Kaize_Id',
+    'Nautiljon_Id',
+    'SilverYasha_Id',
+    'Otakotaku_Id',
+    'Letterboxd_Id'
 ]
 
 function nowUnixSeconds() {
@@ -549,6 +557,16 @@ function createEmptyRecord() {
         LiveChart_Id: null,
         AnimeNewsNetwork_Id: null,
         AnimeCountdown_Id: null,
+        Annict_Id: null,
+        Trakt_Id: null,
+        Shoboi_Id: null,
+        Notify_Id: null,
+        Hikka_Id: null,
+        Kaize_Id: null,
+        Nautiljon_Id: null,
+        SilverYasha_Id: null,
+        Otakotaku_Id: null,
+        Letterboxd_Id: null,
         Type: null,
         Tvdb_Season: null,
         Tmdb_Season: null,
@@ -621,6 +639,16 @@ export class MappingStore {
             'LiveChart_Id',
             'AnimeNewsNetwork_Id',
             'AnimeCountdown_Id',
+            'Annict_Id',
+            'Trakt_Id',
+            'Shoboi_Id',
+            'Notify_Id',
+            'Hikka_Id',
+            'Kaize_Id',
+            'Nautiljon_Id',
+            'SilverYasha_Id',
+            'Otakotaku_Id',
+            'Letterboxd_Id',
             'Type'
         ]
 
@@ -647,6 +675,108 @@ export class MappingStore {
 
         this.indexRecord(target)
         return target
+    }
+
+    /**
+     * Merges stranded conflict-free records that share any ID in UNIQUE_ID_KEYS
+     * (e.g. a row bridged via Kitsu_Id, AniDb_Id, Hikka_Id, etc. in a later source).
+     */
+    consolidate() {
+        const countFields = rec => {
+            let score = 0
+            for (const key of Object.keys(rec)) {
+                if (key === '_meta') continue
+                if (rec[key] !== null && rec[key] !== undefined) score++
+            }
+            return score
+        }
+
+        const mergeInto = (keep, drop) => {
+            for (const field of Object.keys(keep)) {
+                if (field === '_meta') continue
+                if (keep[field] === null && drop[field] !== null && drop[field] !== undefined) {
+                    keep[field] = drop[field]
+                }
+            }
+            if (drop._meta) {
+                for (const mk of ['tmdbShowId', 'tmdbMovieId', 'tvdbShowId', 'tvdbMovieId']) {
+                    if (keep._meta[mk] === null && drop._meta[mk] !== null && drop._meta[mk] !== undefined) {
+                        keep._meta[mk] = drop._meta[mk]
+                    }
+                }
+            }
+        }
+
+        const removed = new Set()
+        let mergedCount = 0
+        let passMerged = true
+
+        while (passMerged) {
+            passMerged = false
+            const indicesByKeyVal = new Map(UNIQUE_ID_KEYS.map(k => [k, new Map()]))
+            const addIdx = (rec, idx) => {
+                for (const key of UNIQUE_ID_KEYS) {
+                    const val = rec[key]
+                    if (val === null || val === undefined) continue
+                    const map = indicesByKeyVal.get(key)
+                    let list = map.get(val)
+                    if (!list) {
+                        list = []
+                        map.set(val, list)
+                    }
+                    if (!list.includes(idx)) list.push(idx)
+                }
+            }
+
+            for (let i = 0; i < this.entries.length; i++) {
+                if (removed.has(i)) continue
+                const rec = this.entries[i]
+                let targetIdx = null
+
+                for (const key of UNIQUE_ID_KEYS) {
+                    const val = rec[key]
+                    if (val === null || val === undefined) continue
+                    const existingList = indicesByKeyVal.get(key).get(val)
+                    if (!existingList) continue
+                    for (const existingIdx of existingList) {
+                        if (existingIdx !== i && !removed.has(existingIdx) && !this.hasConflict(this.entries[existingIdx], rec)) {
+                            targetIdx = existingIdx
+                            break
+                        }
+                    }
+                    if (targetIdx !== null) break
+                }
+
+                if (targetIdx !== null) {
+                    const a = this.entries[targetIdx]
+                    const b = rec
+                    if (countFields(b) > countFields(a)) {
+                        mergeInto(b, a)
+                        removed.add(targetIdx)
+                        addIdx(b, i)
+                    } else {
+                        mergeInto(a, b)
+                        removed.add(i)
+                        addIdx(a, targetIdx)
+                    }
+                    mergedCount++
+                    passMerged = true
+                    continue
+                }
+
+                addIdx(rec, i)
+            }
+        }
+
+        if (mergedCount > 0) {
+            this.entries = this.entries.filter((_, idx) => !removed.has(idx))
+            this.indexes = new Map(UNIQUE_ID_KEYS.map(key => [key, new Map()]))
+            for (const rec of this.entries) {
+                this.indexRecord(rec)
+            }
+        }
+
+        return mergedCount
     }
 }
 
@@ -897,6 +1027,16 @@ export function processAnimeApiMappings(store, apiList) {
         candidate.AniSearch_Id = toPositiveInt(item.anisearch)
         candidate.LiveChart_Id = toPositiveInt(item.livechart)
         candidate.AnimeNewsNetwork_Id = toPositiveInt(item.animenewsnetwork)
+        candidate.Annict_Id = toPositiveInt(item.annict)
+        candidate.Trakt_Id = toPositiveInt(item.trakt)
+        candidate.Shoboi_Id = toPositiveInt(item.shoboi)
+        candidate.Notify_Id = toNonEmptyString(item.notify)
+        candidate.Hikka_Id = toNonEmptyString(item.hikka)
+        candidate.Kaize_Id = toPositiveInt(item.kaize_id)
+        candidate.Nautiljon_Id = toPositiveInt(item.nautiljon_id)
+        candidate.SilverYasha_Id = toPositiveInt(item.silveryasha)
+        candidate.Otakotaku_Id = toPositiveInt(item.otakotaku)
+        candidate.Letterboxd_Id = toPositiveInt(item.letterboxd_uid)
 
         if (item.themoviedb_type === 'movie') {
             candidate._meta.tmdbMovieId = candidate.Tmdb_Id
@@ -905,7 +1045,8 @@ export function processAnimeApiMappings(store, apiList) {
         }
 
         const hasAnyId = UNIQUE_ID_KEYS.some(k => candidate[k] !== null) ||
-            candidate.Tmdb_Id !== null || candidate.Tvdb_Id !== null || candidate.Imdb_Id !== null
+            candidate.Tmdb_Id !== null || candidate.Tvdb_Id !== null || candidate.Imdb_Id !== null ||
+            candidate.Trakt_Id !== null || candidate.Shoboi_Id !== null
         if (!hasAnyId) continue
 
         store.merge(candidate)
@@ -919,6 +1060,8 @@ export function processArmMappings(store, armList) {
         const candidate = createEmptyRecord()
         candidate.Anilist_Id = toPositiveInt(item.anilist_id)
         candidate.MyAnimeList_Id = toPositiveInt(item.mal_id)
+        candidate.Annict_Id = toPositiveInt(item.annict_id)
+        candidate.Shoboi_Id = toPositiveInt(item.syobocal_tid)
 
         if (candidate.Anilist_Id === null && candidate.MyAnimeList_Id === null) continue
 
@@ -1268,6 +1411,16 @@ export function finalizeEntries(rawEntries) {
             LiveChart_Id: entry.LiveChart_Id,
             AnimeNewsNetwork_Id: entry.AnimeNewsNetwork_Id,
             AnimeCountdown_Id: entry.AnimeCountdown_Id,
+            Annict_Id: entry.Annict_Id,
+            Trakt_Id: entry.Trakt_Id,
+            Shoboi_Id: entry.Shoboi_Id,
+            Notify_Id: entry.Notify_Id,
+            Hikka_Id: entry.Hikka_Id,
+            Kaize_Id: entry.Kaize_Id,
+            Nautiljon_Id: entry.Nautiljon_Id,
+            SilverYasha_Id: entry.SilverYasha_Id,
+            Otakotaku_Id: entry.Otakotaku_Id,
+            Letterboxd_Id: entry.Letterboxd_Id,
             Type: type
         }
 
@@ -1297,7 +1450,17 @@ export function finalizeEntries(rawEntries) {
         numCmp(a.LiveChart_Id, b.LiveChart_Id) ||
         numCmp(a.AnimeNewsNetwork_Id, b.AnimeNewsNetwork_Id) ||
         numCmp(a.AnimeCountdown_Id, b.AnimeCountdown_Id) ||
+        numCmp(a.Annict_Id, b.Annict_Id) ||
+        numCmp(a.Trakt_Id, b.Trakt_Id) ||
+        numCmp(a.Shoboi_Id, b.Shoboi_Id) ||
+        numCmp(a.Kaize_Id, b.Kaize_Id) ||
+        numCmp(a.Nautiljon_Id, b.Nautiljon_Id) ||
+        numCmp(a.SilverYasha_Id, b.SilverYasha_Id) ||
+        numCmp(a.Otakotaku_Id, b.Otakotaku_Id) ||
+        numCmp(a.Letterboxd_Id, b.Letterboxd_Id) ||
         (a.AnimePlanet_Id ?? '').localeCompare(b.AnimePlanet_Id ?? '') ||
+        (a.Notify_Id ?? '').localeCompare(b.Notify_Id ?? '') ||
+        (a.Hikka_Id ?? '').localeCompare(b.Hikka_Id ?? '') ||
         (a.Imdb_Id ?? '').localeCompare(b.Imdb_Id ?? '')
     )
 
@@ -1321,7 +1484,17 @@ const TRACK_ID_FIELDS = [
     'AniSearch_Id',
     'LiveChart_Id',
     'AnimeNewsNetwork_Id',
-    'AnimeCountdown_Id'
+    'AnimeCountdown_Id',
+    'Annict_Id',
+    'Trakt_Id',
+    'Shoboi_Id',
+    'Notify_Id',
+    'Hikka_Id',
+    'Kaize_Id',
+    'Nautiljon_Id',
+    'SilverYasha_Id',
+    'Otakotaku_Id',
+    'Letterboxd_Id'
 ]
 
 export function compressIdRanges(ids) {
@@ -1462,6 +1635,16 @@ function canonicalizeEntryForCompare(entry) {
         LiveChart_Id: entry.LiveChart_Id ?? null,
         AnimeNewsNetwork_Id: entry.AnimeNewsNetwork_Id ?? null,
         AnimeCountdown_Id: entry.AnimeCountdown_Id ?? null,
+        Annict_Id: entry.Annict_Id ?? null,
+        Trakt_Id: entry.Trakt_Id ?? null,
+        Shoboi_Id: entry.Shoboi_Id ?? null,
+        Notify_Id: entry.Notify_Id ?? null,
+        Hikka_Id: entry.Hikka_Id ?? null,
+        Kaize_Id: entry.Kaize_Id ?? null,
+        Nautiljon_Id: entry.Nautiljon_Id ?? null,
+        SilverYasha_Id: entry.SilverYasha_Id ?? null,
+        Otakotaku_Id: entry.Otakotaku_Id ?? null,
+        Letterboxd_Id: entry.Letterboxd_Id ?? null,
         Type: entry.Type ?? null
     }
 
@@ -1486,9 +1669,19 @@ const MATCH_WEIGHTS = [
     ['AnimePlanet_Id', 100],
     ['AnimeNewsNetwork_Id', 100],
     ['AnimeCountdown_Id', 100],
+    ['Annict_Id', 100],
+    ['Notify_Id', 100],
+    ['Hikka_Id', 100],
+    ['Kaize_Id', 100],
+    ['Nautiljon_Id', 100],
+    ['SilverYasha_Id', 100],
+    ['Otakotaku_Id', 100],
+    ['Letterboxd_Id', 100],
     ['Tmdb_Id', 20],
     ['Tvdb_Id', 20],
-    ['Imdb_Id', 20]
+    ['Imdb_Id', 20],
+    ['Trakt_Id', 20],
+    ['Shoboi_Id', 20]
 ]
 
 export function reconcileWithExisting(freshEntries, previousEntries) {
@@ -1707,6 +1900,9 @@ export async function runMappingsWorker() {
     console.log('Step 4: Merging ARM (AniList & MAL IDs only)...')
     processArmMappings(store, armData)
     console.log(`Entries after ARM: ${store.entries.length}`)
+
+    const mergedExtras = store.consolidate()
+    console.log(`Consolidated ${mergedExtras} conflict-free duplicate rows across all unique IDs. Total entries: ${store.entries.length}`)
 
     const cacheHits = applyCachedTypes(store.entries, cachedTypeIndexes)
     console.log(`Applied cached formats from mappings.json: ${cacheHits} entries skipped API lookup.`)
