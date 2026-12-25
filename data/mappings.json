@@ -669742,14 +669742,14 @@
       {
         "season": 4,
         "start": 1,
-        "end": null
+        "end": 13
       }
     ],
     "Tmdb_Season": [
       {
         "season": 1,
         "start": 51,
-        "end": null
+        "end": 63
       }
     ]
   },
@@ -1160738,6 +1160738,6 @@
     "Tmdb_Season": null
   },
   {
-    "lastUpdated": 1798214503
+    "lastUpdated": 1798228898
   }
 ]
