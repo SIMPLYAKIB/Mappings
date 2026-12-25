@@ -4,55 +4,6 @@ A clean, automated anime ID and season mapping JSON dataset created and maintain
 
 It combines multiple upstream anime mapping databases in priority order, fills missing fields step-by-step, resolves missing anime types via AniList and MyAnimeList APIs with full local caching, and saves the unified dataset to `data/mappings.json` along with tracking stats and missing IDs in `data/tracks.json`.
 
-## Current Entries Overview
-
-Exact counts from the latest saved [`data/tracks.json`](data/tracks.json) (**Total entries: `39,066`**; non-movie entries used for season/episode mapping: **`32,535`**).
-
-### IDs & Episode/Season Mappings
-
-| Field | Entries | Missing | Coverage |
-| --- | ---: | ---: | ---: |
-| **Total** | **39,066** | — | **100.0%** |
-| `Anilist_Id` | 22,922 | 16,144 | 58.7% |
-| `MyAnimeList_Id` | 31,528 | 7,538 | 80.7% |
-| `AniDb_Id` | 17,013 | 22,053 | 43.5% |
-| `Kitsu_Id` | 22,560 | 16,506 | 57.7% |
-| `Tmdb_Id` | 10,625 | 28,441 | 27.2% |
-| `Tvdb_Id` | 10,549 | 28,517 | 27.0% |
-| `Imdb_Id` | 9,303 | 29,763 | 23.8% |
-| `Simkl_Id` | 14,836 | 24,230 | 38.0% |
-| `AnimePlanet_Id` | 26,998 | 12,068 | 69.1% |
-| `AniSearch_Id` | 21,483 | 17,583 | 55.0% |
-| `LiveChart_Id` | 12,572 | 26,494 | 32.2% |
-| `AnimeNewsNetwork_Id` | 12,882 | 26,184 | 33.0% |
-| `AnimeCountdown_Id` | 14,768 | 24,298 | 37.8% |
-| `Annict_Id` | *Pending next run* | — | — |
-| `Trakt_Id` | *Pending next run* | — | — |
-| `Shoboi_Id` | *Pending next run* | — | — |
-| `Notify_Id` | *Pending next run* | — | — |
-| `Hikka_Id` | *Pending next run* | — | — |
-| `Kaize_Id` | *Pending next run* | — | — |
-| `Nautiljon_Id` | *Pending next run* | — | — |
-| `SilverYasha_Id` | *Pending next run* | — | — |
-| `Otakotaku_Id` | *Pending next run* | — | — |
-| `Letterboxd_Id` | *Pending next run* | — | — |
-| `Type` (known) | 38,916 | 150 | 99.6% |
-| `Tvdb_Season` *(episode ranges, non-movie)* | 9,494 | 23,041 | 29.2% |
-| `Tmdb_Season` *(episode ranges, non-movie)* | 7,569 | 24,966 | 23.3% |
-
-### Entries by `Type`
-
-| Type | Entries | Share |
-| --- | ---: | ---: |
-| `Tv Show` | 9,971 | 25.5% |
-| `Special` | 11,133 | 28.5% |
-| `Tv Short` | 3 | 0.0% |
-| `OVA` | 4,756 | 12.2% |
-| `ONA` | 6,495 | 16.6% |
-| `Music` | 27 | 0.1% |
-| `Movie` | 6,531 | 16.7% |
-| `Unknown` | 150 | 0.4% |
-
 ## What We Used (`data/mappings.json` & `data/tracks.json`)
 
 The worker fetches and merges these sources in order (each source fills only missing fields and adds any newly discovered entries):
