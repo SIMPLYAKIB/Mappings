@@ -6,25 +6,19 @@ It combines multiple upstream anime mapping databases in priority order, fills m
 
 ## What We Used (`data/mappings.json` & `data/tracks.json`)
 
-The worker fetches and merges these sources in order (each source fills only missing fields and adds any newly discovered entries):
+Direct repositories and APIs used by the workflow (in the same order as **Credits** below):
 
-1. **[AniBridge Mappings](https://github.com/anibridge/anibridge-mappings)** (`mappings.json` latest release) — Primary IDs (`AniList`, `MAL`, `AniDB`, `IMDb`, `TMDB`, `TVDB`) and initial TVDB/TMDB season episode ranges.
-2. **[Fribb Anime Lists](https://github.com/Fribb/anime-lists)** (`anime-list-full.json`) — Fills missing IDs (`Kitsu`, `Simkl`, `Anime-Planet`, `AniSearch`, `LiveChart`, `AnimeNewsNetwork`, `AnimeCountdown`, etc.), `Type`, and season/episode-offset fallback ranges (`Tvdb_Season` / `Tmdb_Season`).
-3. **[nattadasu AnimeAPI](https://github.com/nattadasu/animeApi)** (`animeapi.json`) — Fills remaining missing IDs including `Annict_Id`, `Trakt_Id`, `Shoboi_Id`, `Notify_Id`, `Hikka_Id`, `Kaize_Id`, `Nautiljon_Id`, `SilverYasha_Id`, `Otakotaku_Id`, and `Letterboxd_Id` (keeps valid `Trakt_Id` show IDs; `Trakt_Season` is not included because no source provides verified episode-level Trakt ranges).
-4. **[kawaiioverflow ARM](https://github.com/kawaiioverflow/arm)** (`arm.json`) — Fills remaining missing `Anilist_Id`, `MyAnimeList_Id`, `Annict_Id`, and `Shoboi_Id` values (and creates entries for any missing AniList/MAL anime).
-5. **Cross-ID Consolidation**:
-   - Merges conflict-free duplicate rows that share any of the **18 unique IDs** (`Anilist_Id`, `MyAnimeList_Id`, `AniDb_Id`, `Kitsu_Id`, `AniSearch_Id`, `LiveChart_Id`, `AnimePlanet_Id`, `AnimeNewsNetwork_Id`, `AnimeCountdown_Id`, `Simkl_Id`, `Annict_Id`, `Notify_Id`, `Hikka_Id`, `Kaize_Id`, `Nautiljon_Id`, `SilverYasha_Id`, `Otakotaku_Id`, `Letterboxd_Id`), while keeping conflicting `Anilist_Id` / `MyAnimeList_Id` entries separate.
-   - Show-level IDs shared across multiple seasons (`Tmdb_Id`, `Tvdb_Id`, `Imdb_Id`, `Trakt_Id`, `Shoboi_Id`) are not used for auto-merging.
-6. **Format Lookup Fallback (Cached)**:
-   - Checks the existing `data/mappings.json` (or raw GitHub URL fallback) first and **skips** API lookups for any entry that already has a `Type`.
-   - **[AniList GraphQL API](https://anilist.co)** — Resolves missing `Type` in batches of 50 IDs (up to 30 requests/minute with smart rate-limit handling).
-   - **[MyAnimeList API v2](https://myanimelist.net)** — Resolves any remaining missing `Type` at 5 parallel lookups every 2 seconds within a 1-minute window.
-7. **Ordered Season Segments & Ongoing Check**:
-   - Applies ordered `Tvdb_Season` segments from **[cplieger/animap](https://github.com/cplieger/animap)** (with **[Anime-Lists/anime-lists](https://github.com/Anime-Lists/anime-lists)** XML fallback) and `Tmdb_Season` segments from **Anime-Lists** XML (skipped for movies).
-   - Checks **[SIMPLYAKIB/AnimeSchedules](https://github.com/SIMPLYAKIB/AnimeSchedules)** (`data/sub.json`) using `Anilist_Id` only (non-movies) and sets `end: null` on the last `Tvdb_Season` / `Tmdb_Season` segment so ongoing shows stay open-ended.
-8. **Whole-Entry Update & Tracks Report**:
-   - Compares every anime entry across all fields (all 23 IDs, `Type`, `Tvdb_Season`, `Tmdb_Season`). If even a single field changed, the whole entry is replaced with the fresh data (keeping its permanent `Id`) and `lastUpdated` is updated.
-   - Generates `data/tracks.json` with `Entry`, `Missing_Entry`, and `Missings_Id` (using our permanent `Id` numbers, without `lastUpdated`).
+1. **[cplieger/animap](https://github.com/cplieger/animap)** — Ordered TVDB episode and split-part season mapping (`Tvdb_Season`).
+2. **[Anime-Lists/anime-lists](https://github.com/Anime-Lists/anime-lists)** — XML `<mapping-list>` rules for `Tmdb_Season` and fallback `Tvdb_Season` episode ranges (non-movies).
+3. **[Fribb/anime-lists](https://github.com/Fribb/anime-lists)** — Cross-platform IDs (`Kitsu`, `Simkl`, `Anime-Planet`, `AniSearch`, `LiveChart`, `AnimeNewsNetwork`, `AnimeCountdown`, etc.), `Type`, and season/episode-offset fallback.
+4. **[nattadasu/animeApi](https://github.com/nattadasu/animeApi)** — Extra cross-platform IDs and backfill (`Annict_Id`, `Trakt_Id`, `Shoboi_Id`, `Notify_Id`, `Hikka_Id`, `Kaize_Id`, `Nautiljon_Id`, `SilverYasha_Id`, `Otakotaku_Id`, `Letterboxd_Id`). Keeps valid `Trakt_Id` show IDs; `Trakt_Season` is not included because no source has verified episode-level Trakt ranges.
+5. **[kawaiioverflow/arm](https://github.com/kawaiioverflow/arm)** — Missing `Anilist_Id`, `MyAnimeList_Id`, `Annict_Id`, and `Shoboi_Id` bridge (plus missing AniList/MAL entries).
+6. **[anibridge/anibridge-mappings](https://github.com/anibridge/anibridge-mappings)** — Base IDs (`AniList`, `MAL`, `AniDB`, `IMDb`, `TMDB`, `TVDB`) and initial/fallback TVDB/TMDB season episode ranges.
+7. **[SIMPLYAKIB/AnimeSchedules](https://github.com/SIMPLYAKIB/AnimeSchedules)** — Ongoing sub schedule (`data/sub.json`) matched by `Anilist_Id` only (non-movies) to keep the last `Tvdb_Season` / `Tmdb_Season` segment open-ended (`end: null`).
+8. **[AniList](https://anilist.co)** — GraphQL API fallback for missing `Type` values (skipped when already cached in `data/mappings.json`).
+9. **[MyAnimeList](https://myanimelist.net)** — API v2 fallback for any remaining missing `Type` values (skipped when already cached).
+
+**How `utils/mappings.js` runs them:** it loads **AniBridge** first as the base table, merges **Fribb**, **AnimeAPI**, and **ARM**, runs **Cross-ID Consolidation** across all 18 unique IDs (without merging conflicting `Anilist_Id` / `MyAnimeList_Id` rows or shared show IDs like `Tmdb_Id`, `Tvdb_Id`, `Imdb_Id`, `Trakt_Id`, `Shoboi_Id`), fills missing `Type` via cache → **AniList** → **MyAnimeList**, applies ordered seasons from **animap** and **Anime-Lists** XML, applies ongoing `end: null` from **AnimeSchedules**, and writes `data/mappings.json` and `data/tracks.json`.
 
 The files are updated automatically via GitHub Actions (`workflow_dispatch`) and are **only rewritten/committed when data actually changes**.
 
