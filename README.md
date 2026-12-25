@@ -59,46 +59,41 @@ console.log(naruto)
 **TV Show Example (illustrative values showing exact field order):**
 
 ```json
-[
-  {
-    "Id": 1,
-    "Anilist_Id": 20,
-    "MyAnimeList_Id": 20,
-    "AniDb_Id": 239,
-    "Kitsu_Id": 11,
-    "Tmdb_Id": 46260,
-    "Tvdb_Id": 78857,
-    "Imdb_Id": "tt0409591",
-    "Simkl_Id": 39508,
-    "AnimePlanet_Id": "naruto",
-    "AniSearch_Id": 2788,
-    "LiveChart_Id": 3592,
-    "AnimeNewsNetwork_Id": 1825,
-    "AnimeCountdown_Id": 39508,
-    "Annict_Id": 123,
-    "Trakt_Id": 46260,
-    "Shoboi_Id": 512,
-    "Notify_Id": "abc123",
-    "Hikka_Id": "naruto-example",
-    "Kaize_Id": 12,
-    "Nautiljon_Id": 34,
-    "SilverYasha_Id": 56,
-    "Otakotaku_Id": 78,
-    "Letterboxd_Id": null,
-    "Type": "Tv Show",
-    "Tvdb_Season": [
-      { "season": 1, "start": 1, "end": 35 },
-      { "season": 2, "start": 1, "end": 48 }
-    ],
-    "Tmdb_Season": [
-      { "season": 1, "start": 1, "end": 52 },
-      { "season": 2, "start": 53, "end": 104 }
-    ]
-  },
-  {
-    "lastUpdated": 1766320000
-  }
-]
+{
+  "Id": 1,
+  "Anilist_Id": 20,
+  "MyAnimeList_Id": 20,
+  "AniDb_Id": 239,
+  "Kitsu_Id": 11,
+  "Tmdb_Id": 46260,
+  "Tvdb_Id": 78857,
+  "Imdb_Id": "tt0409591",
+  "Simkl_Id": 39508,
+  "AnimePlanet_Id": "naruto",
+  "AniSearch_Id": 2788,
+  "LiveChart_Id": 3592,
+  "AnimeNewsNetwork_Id": 1825,
+  "AnimeCountdown_Id": 39508,
+  "Annict_Id": 123,
+  "Trakt_Id": 46260,
+  "Shoboi_Id": 512,
+  "Notify_Id": "abc123",
+  "Hikka_Id": "naruto-example",
+  "Kaize_Id": 12,
+  "Nautiljon_Id": 34,
+  "SilverYasha_Id": 56,
+  "Otakotaku_Id": 78,
+  "Letterboxd_Id": null,
+  "Type": "Tv Show",
+  "Tvdb_Season": [
+    { "season": 1, "start": 1, "end": 35 },
+    { "season": 2, "start": 1, "end": 48 }
+  ],
+  "Tmdb_Season": [
+    { "season": 1, "start": 1, "end": 52 },
+    { "season": 2, "start": 53, "end": 104 }
+  ]
+}
 ```
 
 **Movie Example (`Tvdb_Season` and `Tmdb_Season` omitted):**
@@ -133,7 +128,7 @@ console.log(naruto)
 }
 ```
 
-**Tracking Report Example (`data/tracks.json` — no `lastUpdated`):**
+**Tracking Report Example (`data/tracks.json`):**
 
 The schema tracks all **23 ID fields**, `Type`, `Tvdb_Season`, and `Tmdb_Season` (live counts are always kept in `data/tracks.json`; the 10 newest ID fields appear on the next workflow run):
 
