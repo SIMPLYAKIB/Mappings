@@ -26,7 +26,7 @@ export const SOURCES = {
 }
 
 const UNIQUE_ID_KEYS = [
-    'AnilistId',
+    'AniListId',
     'MyAnimeListId',
     'AniDbId',
     'KitsuId',
@@ -122,7 +122,7 @@ function parseAnibridgeRangeParts(raw) {
 
 /**
  * Compresses episode mappings ordered by source episode number into sequential
- * `{ season, start, end }` segments without collapsing non-contiguous seasons.
+ * `{ Season, Start, End }` segments without collapsing non-contiguous seasons.
  */
 export function compressOrderedEpisodePairs(pairs) {
     if (!Array.isArray(pairs) || pairs.length === 0) return null
@@ -142,22 +142,22 @@ export function compressOrderedEpisodePairs(pairs) {
         const prev = segments[segments.length - 1]
         if (
             prev &&
-            prev.season === p.season &&
+            prev.Season === p.season &&
             prev._lastSrc !== null &&
             p.srcEp === prev._lastSrc + 1 &&
-            prev.end !== null &&
-            p.episode === prev.end + 1
+            prev.End !== null &&
+            p.episode === prev.End + 1
         ) {
-            prev.end = p.episode
+            prev.End = p.episode
             prev._lastSrc = p.srcEp
         } else if (prev && prev._lastSrc === p.srcEp) {
             continue
         } else {
-            segments.push({ season: p.season, start: p.episode, end: p.episode, _lastSrc: p.srcEp })
+            segments.push({ Season: p.season, Start: p.episode, End: p.episode, _lastSrc: p.srcEp })
         }
     }
 
-    return segments.map(({ season, start, end }) => ({ season, start, end }))
+    return segments.map(({ Season, Start, End }) => ({ Season, Start, End }))
 }
 
 function buildOrderedAnibridgeSegments(rawEntries) {
@@ -201,25 +201,25 @@ function buildOrderedAnibridgeSegments(rawEntries) {
         const prev = segments[segments.length - 1]
         if (
             prev &&
-            prev.season === cur.season &&
+            prev.Season === cur.season &&
             prev._srcEnd !== null &&
             cur.srcStart === prev._srcEnd + 1 &&
-            prev.end !== null &&
-            cur.start === prev.end + 1
+            prev.End !== null &&
+            cur.start === prev.End + 1
         ) {
-            prev.end = cur.end
+            prev.End = cur.end
             prev._srcEnd = cur.srcEnd
         } else {
             segments.push({
-                season: cur.season,
-                start: cur.start,
-                end: cur.end,
+                Season: cur.season,
+                Start: cur.start,
+                End: cur.end,
                 _srcEnd: cur.srcEnd
             })
         }
     }
 
-    return segments.map(({ season, start, end }) => ({ season, start, end }))
+    return segments.map(({ Season, Start, End }) => ({ Season, Start, End }))
 }
 
 function parseXmlAttrs(attrString) {
@@ -413,7 +413,7 @@ function buildOrderedSegmentsFromXml(xmlEntry, target, maxEpHint = 0) {
         const defaultSeason = target === 'tmdb' ? xmlEntry.tmdbSeason : xmlEntry.defaultTvdbSeason
         const globalOffset = target === 'tmdb' ? xmlEntry.tmdbOffset : xmlEntry.episodeOffset
         if (typeof defaultSeason === 'number' && defaultSeason >= 0) {
-            return [{ season: defaultSeason, start: Math.max(1, 1 + globalOffset), end: null }]
+            return [{ Season: defaultSeason, Start: Math.max(1, 1 + globalOffset), End: null }]
         }
     }
 
@@ -450,7 +450,7 @@ export function applyOrderedSeasonSegments(entries, animapData, xmlText) {
         if (entry.Type === 'Movie') continue
 
         const animapEntry =
-            (entry.AnilistId && animapByAl.get(entry.AnilistId)) ||
+            (entry.AniListId && animapByAl.get(entry.AniListId)) ||
             (entry.MyAnimeListId && animapByMal.get(entry.MyAnimeListId)) ||
             (entry.AniDbId && animapByAnidb.get(entry.AniDbId)) ||
             null
@@ -514,16 +514,16 @@ export function applyOngoingOpenEnds(entries, ongoingAnilistIds) {
 
     for (const entry of entries) {
         if (entry.Type === 'Movie') continue
-        const alId = toPositiveInt(entry.AnilistId)
+        const alId = toPositiveInt(entry.AniListId)
         if (alId === null || !ongoingAnilistIds.has(alId)) continue
         matched++
 
         if (Array.isArray(entry.TvdbSeason) && entry.TvdbSeason.length > 0) {
             const lastIdx = entry.TvdbSeason.length - 1
-            if (entry.TvdbSeason[lastIdx].end !== null) {
+            if (entry.TvdbSeason[lastIdx].End !== null) {
                 entry.TvdbSeason = [
                     ...entry.TvdbSeason.slice(0, lastIdx),
-                    { ...entry.TvdbSeason[lastIdx], end: null }
+                    { ...entry.TvdbSeason[lastIdx], End: null }
                 ]
                 tvdbUpdated++
             }
@@ -531,23 +531,23 @@ export function applyOngoingOpenEnds(entries, ongoingAnilistIds) {
 
         if (Array.isArray(entry.TmdbSeason) && entry.TmdbSeason.length > 0) {
             const lastIdx = entry.TmdbSeason.length - 1
-            if (entry.TmdbSeason[lastIdx].end !== null) {
+            if (entry.TmdbSeason[lastIdx].End !== null) {
                 entry.TmdbSeason = [
                     ...entry.TmdbSeason.slice(0, lastIdx),
-                    { ...entry.TmdbSeason[lastIdx], end: null }
+                    { ...entry.TmdbSeason[lastIdx], End: null }
                 ]
                 tmdbUpdated++
             }
         }
     }
 
-    console.log(`Ongoing schedules matched (AniList ID only): ${matched} entries (TVDB end->null: ${tvdbUpdated}, TMDB end->null: ${tmdbUpdated}).`)
+    console.log(`Ongoing schedules matched (AniList ID only): ${matched} entries (TVDB End->null: ${tvdbUpdated}, TMDB End->null: ${tmdbUpdated}).`)
     return { matched, tvdbUpdated, tmdbUpdated }
 }
 
 function createEmptyRecord() {
     return {
-        AnilistId: null,
+        AniListId: null,
         MyAnimeListId: null,
         AniDbId: null,
         KitsuId: null,
@@ -588,7 +588,7 @@ export class MappingStore {
     indexes = new Map(UNIQUE_ID_KEYS.map(key => [key, new Map()]))
 
     hasConflict(existing, candidate) {
-        if (candidate.AnilistId !== null && existing.AnilistId !== null && candidate.AnilistId !== existing.AnilistId) {
+        if (candidate.AniListId !== null && existing.AniListId !== null && candidate.AniListId !== existing.AniListId) {
             return true
         }
         if (candidate.MyAnimeListId !== null && existing.MyAnimeListId !== null && candidate.MyAnimeListId !== existing.MyAnimeListId) {
@@ -630,7 +630,7 @@ export class MappingStore {
         }
 
         const scalarFields = [
-            'AnilistId',
+            'AniListId',
             'MyAnimeListId',
             'AniDbId',
             'KitsuId',
@@ -795,7 +795,7 @@ function parseAnibridgeEntry(topKey, subMap) {
         const prefix = parts[0]
 
         if (prefix === 'anilist') {
-            if (candidate.AnilistId === null) candidate.AnilistId = toPositiveInt(parts[1])
+            if (candidate.AniListId === null) candidate.AniListId = toPositiveInt(parts[1])
         } else if (prefix === 'mal') {
             if (candidate.MyAnimeListId === null) candidate.MyAnimeListId = toPositiveInt(parts[1])
         } else if (prefix === 'anidb') {
@@ -889,7 +889,7 @@ export function processAnibridgeMappings(store, anibridgeData) {
     for (const key of anidbKeys) {
         const candidate = parseAnibridgeEntry(key, anibridgeData[key])
         // Only merge/create if it has anilist or mal, or its AniDbId is not yet claimed
-        if (candidate.AnilistId !== null || candidate.MyAnimeListId !== null) {
+        if (candidate.AniListId !== null || candidate.MyAnimeListId !== null) {
             store.merge(candidate)
         } else if (candidate.AniDbId !== null && !store.indexes.get('AniDbId').has(candidate.AniDbId)) {
             store.merge(candidate)
@@ -919,7 +919,7 @@ function buildFribbOffsetMap(fribbList, idExtractor, seasonExtractor, offsetExtr
         const hasAnyOffset = items.some(x => x.rawOffset !== null)
         if (!hasAnyOffset) {
             for (const x of items) {
-                resultByIndex.set(x.index, [{ season: x.season, start: null, end: null }])
+                resultByIndex.set(x.index, [{ Season: x.season, Start: null, End: null }])
             }
             continue
         }
@@ -938,7 +938,7 @@ function buildFribbOffsetMap(fribbList, idExtractor, seasonExtractor, offsetExtr
                     break
                 }
             }
-            resultByIndex.set(current.index, [{ season: current.season, start, end }])
+            resultByIndex.set(current.index, [{ Season: current.season, Start: start, End: end }])
         }
     }
 
@@ -986,7 +986,7 @@ export function processFribbMappings(store, fribbList) {
     for (let i = 0; i < fribbList.length; i++) {
         const item = fribbList[i]
         const candidate = createEmptyRecord()
-        candidate.AnilistId = toPositiveInt(item.anilist_id)
+        candidate.AniListId = toPositiveInt(item.anilist_id)
         candidate.MyAnimeListId = toPositiveInt(item.mal_id)
         candidate.AniDbId = toPositiveInt(item.anidb_id)
         candidate.KitsuId = toPositiveInt(item.kitsu_id)
@@ -1020,7 +1020,7 @@ export function processFribbMappings(store, fribbList) {
 export function processAnimeApiMappings(store, apiList) {
     for (const item of apiList) {
         const candidate = createEmptyRecord()
-        candidate.AnilistId = toPositiveInt(item.anilist)
+        candidate.AniListId = toPositiveInt(item.anilist)
         candidate.MyAnimeListId = toPositiveInt(item.myanimelist)
         candidate.AniDbId = toPositiveInt(item.anidb)
         candidate.KitsuId = toPositiveInt(item.kitsu)
@@ -1063,14 +1063,14 @@ export function processArmMappings(store, armList) {
 
     for (const item of armList) {
         const candidate = createEmptyRecord()
-        candidate.AnilistId = toPositiveInt(item.anilist_id)
+        candidate.AniListId = toPositiveInt(item.anilist_id)
         candidate.MyAnimeListId = toPositiveInt(item.mal_id)
         candidate.AnnictId = toPositiveInt(item.annict_id)
         candidate.ShoboiId = toPositiveInt(item.syobocal_tid)
 
-        if (candidate.AnilistId === null && candidate.MyAnimeListId === null) continue
+        if (candidate.AniListId === null && candidate.MyAnimeListId === null) continue
 
-        store.merge(candidate, { matchKeys: ['AnilistId', 'MyAnimeListId'] })
+        store.merge(candidate, { matchKeys: ['AniListId', 'MyAnimeListId'] })
     }
 }
 
@@ -1081,15 +1081,15 @@ export function processKometaMappings(store, kometaData) {
         if (!item || typeof item !== 'object') continue
         const candidate = createEmptyRecord()
         candidate.AniDbId = toPositiveInt(anidbStr)
-        candidate.AnilistId = toPositiveInt(item.anilist_id)
+        candidate.AniListId = toPositiveInt(item.anilist_id)
         candidate.MyAnimeListId = toPositiveInt(item.mal_id)
         candidate.TvdbId = toPositiveInt(item.tvdb_id)
         candidate.ImdbId = toNonEmptyString(item.imdb_id)
 
-        if (candidate.AniDbId === null && candidate.AnilistId === null && candidate.MyAnimeListId === null) continue
+        if (candidate.AniDbId === null && candidate.AniListId === null && candidate.MyAnimeListId === null) continue
 
         store.merge(candidate, {
-            matchKeys: ['AnilistId', 'MyAnimeListId', 'AniDbId'],
+            matchKeys: ['AniListId', 'MyAnimeListId', 'AniDbId'],
             createIfMissing: false
         })
     }
@@ -1107,7 +1107,7 @@ export function processBangumiDataMappings(store, bangumiData) {
             if (siteEntry.site === 'bangumi') {
                 candidate.BangumiId = toPositiveInt(siteEntry.id)
             } else if (siteEntry.site === 'aniList') {
-                candidate.AnilistId = toPositiveInt(siteEntry.id)
+                candidate.AniListId = toPositiveInt(siteEntry.id)
             } else if (siteEntry.site === 'mal') {
                 candidate.MyAnimeListId = toPositiveInt(siteEntry.id)
             } else if (siteEntry.site === 'anidb') {
@@ -1126,14 +1126,14 @@ export function processBangumiDataMappings(store, bangumiData) {
         }
 
         if (
-            candidate.AnilistId === null &&
+            candidate.AniListId === null &&
             candidate.MyAnimeListId === null &&
             candidate.AniDbId === null &&
             candidate.BangumiId === null
         ) continue
 
         store.merge(candidate, {
-            matchKeys: ['AnilistId', 'MyAnimeListId', 'AniDbId', 'BangumiId'],
+            matchKeys: ['AniListId', 'MyAnimeListId', 'AniDbId', 'BangumiId'],
             createIfMissing: false
         })
     }
@@ -1166,7 +1166,7 @@ async function loadExistingMappings(filePath = MAPPINGS_PATH) {
 
     if (!Array.isArray(raw)) return { previousEntries: [], cachedTypeIndexes: new Map() }
 
-    const previousEntries = raw.filter(item => item && typeof item === 'object' && !('lastUpdated' in item))
+    const previousEntries = raw.filter(item => item && typeof item === 'object' && !('LastUpdated' in item))
     const cachedTypeIndexes = new Map(UNIQUE_ID_KEYS.map(key => [key, new Map()]))
 
     for (const entry of previousEntries) {
@@ -1174,7 +1174,7 @@ async function loadExistingMappings(filePath = MAPPINGS_PATH) {
         if (!normalizedType) continue
         const cachedItem = {
             type: normalizedType,
-            al: entry.AnilistId ?? null,
+            al: entry.AniListId ?? null,
             mal: entry.MyAnimeListId ?? null
         }
         for (const key of UNIQUE_ID_KEYS) {
@@ -1218,7 +1218,7 @@ function applyCachedTypes(entries, cachedTypeIndexes) {
             const candidates = cachedTypeIndexes.get(key)?.get(val)
             if (!candidates) continue
             const match = candidates.find(c => {
-                if (entry.AnilistId !== null && c.al !== null && entry.AnilistId !== c.al) return false
+                if (entry.AniListId !== null && c.al !== null && entry.AniListId !== c.al) return false
                 if (entry.MyAnimeListId !== null && c.mal !== null && entry.MyAnimeListId !== c.mal) return false
                 return true
             })
@@ -1468,7 +1468,7 @@ export function finalizeEntries(rawEntries) {
 
         const out = {
             Id: 0,
-            AnilistId: entry.AnilistId,
+            AniListId: entry.AniListId,
             MyAnimeListId: entry.MyAnimeListId,
             AniDbId: entry.AniDbId,
             KitsuId: entry.KitsuId,
@@ -1510,7 +1510,7 @@ export function finalizeEntries(rawEntries) {
     }
 
     cleaned.sort((a, b) =>
-        numCmp(a.AnilistId, b.AnilistId) ||
+        numCmp(a.AniListId, b.AniListId) ||
         numCmp(a.MyAnimeListId, b.MyAnimeListId) ||
         numCmp(a.AniDbId, b.AniDbId) ||
         numCmp(a.KitsuId, b.KitsuId) ||
@@ -1544,7 +1544,7 @@ export function finalizeEntries(rawEntries) {
 }
 
 const TRACK_ID_FIELDS = [
-    'AnilistId',
+    'AniListId',
     'MyAnimeListId',
     'AniDbId',
     'KitsuId',
@@ -1677,9 +1677,9 @@ function sortSeasonMap(seasonVal) {
     if (seasonVal === null || seasonVal === undefined) return null
     if (Array.isArray(seasonVal)) {
         return seasonVal.map(seg => ({
-            season: seg.season ?? null,
-            start: seg.start ?? null,
-            end: seg.end ?? null
+            Season: seg.Season ?? null,
+            Start: seg.Start ?? null,
+            End: seg.End ?? null
         }))
     }
     if (typeof seasonVal !== 'object') return seasonVal
@@ -1687,7 +1687,7 @@ function sortSeasonMap(seasonVal) {
     for (const key of Object.keys(seasonVal).sort((a, b) => Number(a) - Number(b))) {
         const range = seasonVal[key]
         sorted[key] = range && typeof range === 'object'
-            ? { start: range.start ?? null, end: range.end ?? null }
+            ? { Start: range.Start ?? null, End: range.End ?? null }
             : range
     }
     return sorted
@@ -1695,7 +1695,7 @@ function sortSeasonMap(seasonVal) {
 
 function canonicalizeEntryForCompare(entry) {
     const base = {
-        AnilistId: entry.AnilistId ?? null,
+        AniListId: entry.AniListId ?? null,
         MyAnimeListId: entry.MyAnimeListId ?? null,
         AniDbId: entry.AniDbId ?? null,
         KitsuId: entry.KitsuId ?? null,
@@ -1733,7 +1733,7 @@ function canonicalizeEntryForCompare(entry) {
 }
 
 const MATCH_WEIGHTS = [
-    ['AnilistId', 1000],
+    ['AniListId', 1000],
     ['MyAnimeListId', 1000],
     ['AniDbId', 100],
     ['KitsuId', 100],
@@ -1827,7 +1827,7 @@ export function reconcileWithExisting(freshEntries, previousEntries) {
         }
 
         const hasIdConflict = (oldEntry, newEntry) => {
-            if (newEntry.AnilistId !== null && oldEntry.AnilistId != null && newEntry.AnilistId !== oldEntry.AnilistId) {
+            if (newEntry.AniListId !== null && oldEntry.AniListId != null && newEntry.AniListId !== oldEntry.AniListId) {
                 return true
             }
             if (newEntry.MyAnimeListId !== null && oldEntry.MyAnimeListId != null && newEntry.MyAnimeListId !== oldEntry.MyAnimeListId) {
@@ -1998,15 +1998,15 @@ export async function runMappingsWorker() {
 
     const anilistNeeded = [...new Set(
         store.entries
-            .filter(e => e.Type === null && e.AnilistId !== null)
-            .map(e => e.AnilistId)
+            .filter(e => e.Type === null && e.AniListId !== null)
+            .map(e => e.AniListId)
     )]
 
     if (anilistNeeded.length > 0) {
         const anilistFormats = await fetchAnilistFormats(anilistNeeded)
         for (const entry of store.entries) {
-            if (entry.Type === null && entry.AnilistId !== null) {
-                const found = anilistFormats.get(entry.AnilistId)
+            if (entry.Type === null && entry.AniListId !== null) {
+                const found = anilistFormats.get(entry.AniListId)
                 if (found) entry.Type = found
             }
         }
@@ -2046,7 +2046,7 @@ export async function runMappingsWorker() {
         JSON.stringify(tracks) !== JSON.stringify(previousTracks)
 
     if (changed) {
-        const output = [...finalEntries, { lastUpdated: nowUnixSeconds() }]
+        const output = [...finalEntries, { LastUpdated: nowUnixSeconds() }]
         fs.writeFileSync(MAPPINGS_PATH, JSON.stringify(output, null, 2))
         console.log(`Saved ${finalEntries.length} mappings to ${MAPPINGS_PATH} (+${added} added, ${updated} replaced, ${removed} removed).`)
     } else {
@@ -2055,7 +2055,7 @@ export async function runMappingsWorker() {
 
     if (tracksChanged) {
         fs.writeFileSync(TRACKS_PATH, JSON.stringify(tracks, null, 2))
-        console.log(`Saved tracking report to ${TRACKS_PATH} (Total: ${tracks.Entry.Total}, AniList: ${tracks.Entry.AnilistId}).`)
+        console.log(`Saved tracking report to ${TRACKS_PATH} (Total: ${tracks.Entry.Total}, AniList: ${tracks.Entry.AniListId}).`)
     } else {
         console.log('No changes detected in tracks. Skipping write to data/tracks.json.')
     }

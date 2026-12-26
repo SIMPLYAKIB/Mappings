@@ -19,15 +19,15 @@ Direct repositories and APIs used by the workflow (in the same order as **Credit
 2. **[Anime-Lists/anime-lists](https://github.com/Anime-Lists/anime-lists)** — XML `<mapping-list>` rules for `TmdbSeason` and fallback `TvdbSeason` episode ranges (non-movies).
 3. **[Fribb/anime-lists](https://github.com/Fribb/anime-lists)** — Cross-platform IDs (`Kitsu`, `Simkl`, `Anime-Planet`, `AniSearch`, `LiveChart`, `AnimeNewsNetwork`, `AnimeCountdown`, etc.), `Type`, and season/episode-offset fallback.
 4. **[nattadasu/animeApi](https://github.com/nattadasu/animeApi)** — Extra cross-platform IDs and backfill (`AnnictId`, `TraktId`, `ShoboiId`, `NotifyId`, `HikkaId`, `KaizeId`, `NautiljonId`, `SilverYashaId`, `OtakotakuId`, `LetterboxdId`). Keeps valid `TraktId` show IDs.
-5. **[kawaiioverflow/arm](https://github.com/kawaiioverflow/arm)** — Missing `AnilistId`, `MyAnimeListId`, `AnnictId`, and `ShoboiId` bridge (plus missing AniList/MAL entries).
+5. **[kawaiioverflow/arm](https://github.com/kawaiioverflow/arm)** — Missing `AniListId`, `MyAnimeListId`, `AnnictId`, and `ShoboiId` bridge (plus missing AniList/MAL entries).
 6. **[anibridge/anibridge-mappings](https://github.com/anibridge/anibridge-mappings)** — Base IDs (`AniList`, `MAL`, `AniDB`, `IMDb`, `TMDB`, `TVDB`) and initial/fallback TVDB/TMDB season episode ranges.
-7. **[Kometa-Team/Anime-IDs](https://github.com/Kometa-Team/Anime-IDs)** — Fills missing existing IDs (`AnilistId`, `MyAnimeListId`, `TvdbId`, `ImdbId`) matched safely on existing entries without creating duplicates or adding new ID types.
-8. **[bangumi-data/bangumi-data](https://github.com/bangumi-data/bangumi-data)** — Adds `BangumiId` (direct numeric ID only, no links or streaming IDs) and fills missing `AnilistId`, `MyAnimeListId`, `AniDbId`, and `TmdbId` on existing conflict-free entries.
-9. **[SIMPLYAKIB/AnimeSchedules](https://github.com/SIMPLYAKIB/AnimeSchedules)** — Ongoing sub schedule (`data/sub.json`) matched by `AnilistId` only (non-movies) to keep the last `TvdbSeason` / `TmdbSeason` segment open-ended (`end: null`).
+7. **[Kometa-Team/Anime-IDs](https://github.com/Kometa-Team/Anime-IDs)** — Fills missing existing IDs (`AniListId`, `MyAnimeListId`, `TvdbId`, `ImdbId`) matched safely on existing entries without creating duplicates or adding new ID types.
+8. **[bangumi-data/bangumi-data](https://github.com/bangumi-data/bangumi-data)** — Adds `BangumiId` (direct numeric ID only, no links or streaming IDs) and fills missing `AniListId`, `MyAnimeListId`, `AniDbId`, and `TmdbId` on existing conflict-free entries.
+9. **[SIMPLYAKIB/AnimeSchedules](https://github.com/SIMPLYAKIB/AnimeSchedules)** — Ongoing sub schedule (`data/sub.json`) matched by `AniListId` only (non-movies) to keep the last `TvdbSeason` / `TmdbSeason` segment open-ended (`End: null`).
 10. **[AniList](https://anilist.co)** — GraphQL API fallback for missing `Type` values (skipped when already cached in `data/mappings.json`).
 11. **[MyAnimeList](https://myanimelist.net)** — API v2 fallback for any remaining missing `Type` values (skipped when already cached).
 
-**How `utils/mappings.js` runs them:** it loads **AniBridge** first as the base table, merges **Fribb**, **AnimeAPI**, **ARM**, **Kometa Anime-IDs**, and **bangumi-data**, runs **Cross-ID Consolidation** across all 19 unique IDs (without merging conflicting `AnilistId` / `MyAnimeListId` rows or shared show IDs like `TmdbId`, `TvdbId`, `ImdbId`, `TraktId`, `ShoboiId`), fills missing `Type` via cache → **AniList** → **MyAnimeList**, applies ordered seasons from **animap** and **Anime-Lists** XML, applies ongoing `end: null` from **AnimeSchedules**, and writes `data/mappings.json` and `data/tracks.json`.
+**How `utils/mappings.js` runs them:** it loads **AniBridge** first as the base table, merges **Fribb**, **AnimeAPI**, **ARM**, **Kometa Anime-IDs**, and **bangumi-data**, runs **Cross-ID Consolidation** across all 19 unique IDs (without merging conflicting `AniListId` / `MyAnimeListId` rows or shared show IDs like `TmdbId`, `TvdbId`, `ImdbId`, `TraktId`, `ShoboiId`), fills missing `Type` via cache → **AniList** → **MyAnimeList**, applies ordered seasons from **animap** and **Anime-Lists** XML, applies ongoing `End: null` from **AnimeSchedules**, and writes `data/mappings.json` and `data/tracks.json`.
 
 The files are updated automatically via GitHub Actions (`workflow_dispatch`) and are **only rewritten/committed when data actually changes**.
 
@@ -48,9 +48,9 @@ https://raw.githubusercontent.com/SIMPLYAKIB/Mappings/main/data/tracks.json
 const res = await fetch('https://raw.githubusercontent.com/SIMPLYAKIB/Mappings/main/data/mappings.json')
 const mappings = await res.json()
 
-// The last item in the array is { lastUpdated: <unix_seconds> }
-const entries = mappings.filter(item => !('lastUpdated' in item))
-const naruto = entries.find(item => item.AnilistId === 20)
+// The last item in the array is { LastUpdated: <unix_seconds> }
+const entries = mappings.filter(item => !('LastUpdated' in item))
+const naruto = entries.find(item => item.AniListId === 20)
 console.log(naruto)
 ```
 
@@ -60,16 +60,16 @@ console.log(naruto)
 - Each entry includes **24 ID fields** in fixed order (missing values are kept as `null`, never omitted).
 - `Type` is always normalized to one of:
   `Tv Show`, `Special`, `Tv Short`, `OVA`, `ONA`, `Music`, `Movie`, or `null`.
-- `TvdbSeason` and `TmdbSeason` are ordered arrays of `{ "season": number, "start": number | null, "end": number | null }`, or `null` if no season mapping exists (`end` is set to `null` on the last segment when the `AnilistId` is listed as ongoing in `data/sub.json`).
+- `TvdbSeason` and `TmdbSeason` are ordered arrays of `{ "Season": number, "Start": number | null, "End": number | null }`, or `null` if no season mapping exists (`End` is set to `null` on the last segment when the `AniListId` is listed as ongoing in `data/sub.json`).
 - For **`"Type": "Movie"`**, `TvdbSeason` and `TmdbSeason` are **not included** at all.
-- The final item in the array is `{ "lastUpdated": <unix_seconds> }`.
+- The final item in the array is `{ "LastUpdated": <unix_seconds> }`.
 
 **TV Show Example (illustrative values showing exact field order):**
 
 ```json
 {
   "Id": 1,
-  "AnilistId": 20,
+  "AniListId": 20,
   "MyAnimeListId": 20,
   "AniDbId": 239,
   "KitsuId": 11,
@@ -95,12 +95,12 @@ console.log(naruto)
   "BangumiId": 2124,
   "Type": "Tv Show",
   "TvdbSeason": [
-    { "season": 1, "start": 1, "end": 35 },
-    { "season": 2, "start": 1, "end": 48 }
+    { "Season": 1, "Start": 1, "End": 35 },
+    { "Season": 2, "Start": 1, "End": 48 }
   ],
   "TmdbSeason": [
-    { "season": 1, "start": 1, "end": 52 },
-    { "season": 2, "start": 53, "end": 104 }
+    { "Season": 1, "Start": 1, "End": 52 },
+    { "Season": 2, "Start": 53, "End": 104 }
   ]
 }
 ```
@@ -110,7 +110,7 @@ console.log(naruto)
 ```json
 {
   "Id": 2,
-  "AnilistId": 164,
+  "AniListId": 164,
   "MyAnimeListId": 164,
   "AniDbId": 7,
   "KitsuId": 142,
@@ -146,7 +146,7 @@ The schema tracks all **24 ID fields**, `Type`, `TvdbSeason`, and `TmdbSeason` (
 {
   "Entry": {
     "Total": 39066,
-    "AnilistId": 22922,
+    "AniListId": 22922,
     "MyAnimeListId": 31528,
     "AniDbId": 17013,
     "KitsuId": 22560,
@@ -184,7 +184,7 @@ The schema tracks all **24 ID fields**, `Type`, `TvdbSeason`, and `TmdbSeason` (
     }
   },
   "MissingEntry": {
-    "AnilistId": 16144,
+    "AniListId": 16144,
     "MyAnimeListId": 7538,
     "AniDbId": 22053,
     "KitsuId": 16506,
@@ -202,7 +202,7 @@ The schema tracks all **24 ID fields**, `Type`, `TvdbSeason`, and `TmdbSeason` (
     "TmdbSeason": 24966
   },
   "MissingsId": {
-    "AnilistId": "22853, 22855-22857, ...",
+    "AniListId": "22853, 22855-22857, ...",
     "MyAnimeListId": "2078, 2413, ...",
     "Type": "102, 504-506, ...",
     "TvdbSeason": "3, 9-12, ...",
@@ -281,9 +281,9 @@ MYANIMELIST_TOKEN=your_mal_token pnpm run update-mappings
   - **[nattadasu AnimeAPI](https://github.com/nattadasu/animeApi)** — Additional cross-platform ID lookup and backfill (`AnnictId`, `TraktId`, `ShoboiId`, `NotifyId`, `HikkaId`, `KaizeId`, `NautiljonId`, `SilverYashaId`, `OtakotakuId`, `LetterboxdId`)
   - **[kawaiioverflow ARM](https://github.com/kawaiioverflow/arm)** — AniList ↔ MyAnimeList, Annict, and Shoboi ID bridge
   - **[AniBridge Mappings](https://github.com/anibridge/anibridge-mappings)** — Base IDs and season mapping fallback
-  - **[Kometa-Team/Anime-IDs](https://github.com/Kometa-Team/Anime-IDs)** — Fills missing existing IDs (`AnilistId`, `MyAnimeListId`, `TvdbId`, `ImdbId`)
-  - **[bangumi-data/bangumi-data](https://github.com/bangumi-data/bangumi-data)** — Adds `BangumiId` (numeric ID only) and fills missing `AnilistId`, `MyAnimeListId`, `AniDbId`, and `TmdbId`
-  - **[SIMPLYAKIB/AnimeSchedules](https://github.com/SIMPLYAKIB/AnimeSchedules)** — Ongoing sub schedule (`data/sub.json`) used to keep the last season segment open-ended (`end: null`) by `AnilistId`
+  - **[Kometa-Team/Anime-IDs](https://github.com/Kometa-Team/Anime-IDs)** — Fills missing existing IDs (`AniListId`, `MyAnimeListId`, `TvdbId`, `ImdbId`)
+  - **[bangumi-data/bangumi-data](https://github.com/bangumi-data/bangumi-data)** — Adds `BangumiId` (numeric ID only) and fills missing `AniListId`, `MyAnimeListId`, `AniDbId`, and `TmdbId`
+  - **[SIMPLYAKIB/AnimeSchedules](https://github.com/SIMPLYAKIB/AnimeSchedules)** — Ongoing sub schedule (`data/sub.json`) used to keep the last season segment open-ended (`End: null`) by `AniListId`
 - **Metadata APIs:**
   - **[AniList](https://anilist.co)** — GraphQL API for resolving missing anime types
   - **[MyAnimeList](https://myanimelist.net)** — API v2 fallback for missing anime types
