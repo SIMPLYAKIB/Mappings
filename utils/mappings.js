@@ -18,30 +18,33 @@ export const SOURCES = {
     fribb: 'https://raw.githubusercontent.com/Fribb/anime-lists/master/anime-list-full.json',
     animeapi: 'https://raw.githubusercontent.com/nattadasu/animeApi/refs/heads/v3/database/animeapi.json',
     arm: 'https://raw.githubusercontent.com/kawaiioverflow/arm/refs/heads/master/arm.json',
+    kometa: 'https://raw.githubusercontent.com/Kometa-Team/Anime-IDs/master/anime_ids.json',
+    bangumiData: 'https://cdn.jsdelivr.net/npm/bangumi-data@0.3/dist/data.json',
     animap: 'https://github.com/cplieger/animap/releases/latest/download/animap.json',
     animeListsXml: 'https://raw.githubusercontent.com/Anime-Lists/anime-lists/master/anime-list-master.xml',
     ongoingSub: 'https://raw.githubusercontent.com/SIMPLYAKIB/AnimeSchedules/refs/heads/main/data/sub.json'
 }
 
 const UNIQUE_ID_KEYS = [
-    'Anilist_Id',
-    'MyAnimeList_Id',
-    'AniDb_Id',
-    'Kitsu_Id',
-    'AniSearch_Id',
-    'LiveChart_Id',
-    'AnimePlanet_Id',
-    'AnimeNewsNetwork_Id',
-    'AnimeCountdown_Id',
-    'Simkl_Id',
-    'Annict_Id',
-    'Notify_Id',
-    'Hikka_Id',
-    'Kaize_Id',
-    'Nautiljon_Id',
-    'SilverYasha_Id',
-    'Otakotaku_Id',
-    'Letterboxd_Id'
+    'AnilistId',
+    'MyAnimeListId',
+    'AniDbId',
+    'KitsuId',
+    'AniSearchId',
+    'LiveChartId',
+    'AnimePlanetId',
+    'AnimeNewsNetworkId',
+    'AnimeCountdownId',
+    'SimklId',
+    'AnnictId',
+    'NotifyId',
+    'HikkaId',
+    'KaizeId',
+    'NautiljonId',
+    'SilverYashaId',
+    'OtakotakuId',
+    'LetterboxdId',
+    'BangumiId'
 ]
 
 function nowUnixSeconds() {
@@ -447,43 +450,43 @@ export function applyOrderedSeasonSegments(entries, animapData, xmlText) {
         if (entry.Type === 'Movie') continue
 
         const animapEntry =
-            (entry.Anilist_Id && animapByAl.get(entry.Anilist_Id)) ||
-            (entry.MyAnimeList_Id && animapByMal.get(entry.MyAnimeList_Id)) ||
-            (entry.AniDb_Id && animapByAnidb.get(entry.AniDb_Id)) ||
+            (entry.AnilistId && animapByAl.get(entry.AnilistId)) ||
+            (entry.MyAnimeListId && animapByMal.get(entry.MyAnimeListId)) ||
+            (entry.AniDbId && animapByAnidb.get(entry.AniDbId)) ||
             null
 
-        const xmlEntry = entry.AniDb_Id ? xmlByAnidb.get(entry.AniDb_Id) : null
+        const xmlEntry = entry.AniDbId ? xmlByAnidb.get(entry.AniDbId) : null
         let maxRegularEp = 0
         let tvdbSetByAnimap = false
 
         if (animapEntry) {
             const { tvdbSegments, maxRegularEp: animapMax, tvdbId } = buildOrderedSegmentsFromAnimap(animapEntry, animapAnimeById)
             maxRegularEp = animapMax
-            const tvdbCompatible = !entry.Tvdb_Id || !tvdbId || entry.Tvdb_Id === tvdbId
+            const tvdbCompatible = !entry.TvdbId || !tvdbId || entry.TvdbId === tvdbId
             if (tvdbSegments && tvdbCompatible) {
-                entry.Tvdb_Season = tvdbSegments
+                entry.TvdbSeason = tvdbSegments
                 tvdbFromAnimap++
                 tvdbSetByAnimap = true
             }
         }
 
         if (xmlEntry) {
-            const currentTvdb = entry._meta?.tvdbShowId ?? entry.Tvdb_Id
+            const currentTvdb = entry._meta?.tvdbShowId ?? entry.TvdbId
             const xmlTvdbCompatible = !currentTvdb || !xmlEntry.tvdbId || currentTvdb === xmlEntry.tvdbId
             if (xmlTvdbCompatible && !tvdbSetByAnimap) {
                 const xmlTvdbSegments = buildOrderedSegmentsFromXml(xmlEntry, 'tvdb', maxRegularEp)
                 if (xmlTvdbSegments) {
-                    entry.Tvdb_Season = xmlTvdbSegments
+                    entry.TvdbSeason = xmlTvdbSegments
                     tvdbFromXml++
                 }
             }
 
-            const currentTmdb = entry._meta?.tmdbShowId ?? entry.Tmdb_Id
+            const currentTmdb = entry._meta?.tmdbShowId ?? entry.TmdbId
             const xmlTmdbCompatible = !currentTmdb || !xmlEntry.tmdbTvId || currentTmdb === xmlEntry.tmdbTvId
             if (xmlTmdbCompatible && xmlEntry.tmdbTvId) {
                 const xmlTmdbSegments = buildOrderedSegmentsFromXml(xmlEntry, 'tmdb', maxRegularEp)
                 if (xmlTmdbSegments) {
-                    entry.Tmdb_Season = xmlTmdbSegments
+                    entry.TmdbSeason = xmlTmdbSegments
                     tmdbFromXml++
                 }
             }
@@ -511,27 +514,27 @@ export function applyOngoingOpenEnds(entries, ongoingAnilistIds) {
 
     for (const entry of entries) {
         if (entry.Type === 'Movie') continue
-        const alId = toPositiveInt(entry.Anilist_Id)
+        const alId = toPositiveInt(entry.AnilistId)
         if (alId === null || !ongoingAnilistIds.has(alId)) continue
         matched++
 
-        if (Array.isArray(entry.Tvdb_Season) && entry.Tvdb_Season.length > 0) {
-            const lastIdx = entry.Tvdb_Season.length - 1
-            if (entry.Tvdb_Season[lastIdx].end !== null) {
-                entry.Tvdb_Season = [
-                    ...entry.Tvdb_Season.slice(0, lastIdx),
-                    { ...entry.Tvdb_Season[lastIdx], end: null }
+        if (Array.isArray(entry.TvdbSeason) && entry.TvdbSeason.length > 0) {
+            const lastIdx = entry.TvdbSeason.length - 1
+            if (entry.TvdbSeason[lastIdx].end !== null) {
+                entry.TvdbSeason = [
+                    ...entry.TvdbSeason.slice(0, lastIdx),
+                    { ...entry.TvdbSeason[lastIdx], end: null }
                 ]
                 tvdbUpdated++
             }
         }
 
-        if (Array.isArray(entry.Tmdb_Season) && entry.Tmdb_Season.length > 0) {
-            const lastIdx = entry.Tmdb_Season.length - 1
-            if (entry.Tmdb_Season[lastIdx].end !== null) {
-                entry.Tmdb_Season = [
-                    ...entry.Tmdb_Season.slice(0, lastIdx),
-                    { ...entry.Tmdb_Season[lastIdx], end: null }
+        if (Array.isArray(entry.TmdbSeason) && entry.TmdbSeason.length > 0) {
+            const lastIdx = entry.TmdbSeason.length - 1
+            if (entry.TmdbSeason[lastIdx].end !== null) {
+                entry.TmdbSeason = [
+                    ...entry.TmdbSeason.slice(0, lastIdx),
+                    { ...entry.TmdbSeason[lastIdx], end: null }
                 ]
                 tmdbUpdated++
             }
@@ -544,32 +547,33 @@ export function applyOngoingOpenEnds(entries, ongoingAnilistIds) {
 
 function createEmptyRecord() {
     return {
-        Anilist_Id: null,
-        MyAnimeList_Id: null,
-        AniDb_Id: null,
-        Kitsu_Id: null,
-        Tmdb_Id: null,
-        Tvdb_Id: null,
-        Imdb_Id: null,
-        Simkl_Id: null,
-        AnimePlanet_Id: null,
-        AniSearch_Id: null,
-        LiveChart_Id: null,
-        AnimeNewsNetwork_Id: null,
-        AnimeCountdown_Id: null,
-        Annict_Id: null,
-        Trakt_Id: null,
-        Shoboi_Id: null,
-        Notify_Id: null,
-        Hikka_Id: null,
-        Kaize_Id: null,
-        Nautiljon_Id: null,
-        SilverYasha_Id: null,
-        Otakotaku_Id: null,
-        Letterboxd_Id: null,
+        AnilistId: null,
+        MyAnimeListId: null,
+        AniDbId: null,
+        KitsuId: null,
+        TmdbId: null,
+        TvdbId: null,
+        ImdbId: null,
+        SimklId: null,
+        AnimePlanetId: null,
+        AniSearchId: null,
+        LiveChartId: null,
+        AnimeNewsNetworkId: null,
+        AnimeCountdownId: null,
+        AnnictId: null,
+        TraktId: null,
+        ShoboiId: null,
+        NotifyId: null,
+        HikkaId: null,
+        KaizeId: null,
+        NautiljonId: null,
+        SilverYashaId: null,
+        OtakotakuId: null,
+        LetterboxdId: null,
+        BangumiId: null,
         Type: null,
-        Tvdb_Season: null,
-        Tmdb_Season: null,
+        TvdbSeason: null,
+        TmdbSeason: null,
         _meta: {
             tmdbShowId: null,
             tmdbMovieId: null,
@@ -584,10 +588,10 @@ export class MappingStore {
     indexes = new Map(UNIQUE_ID_KEYS.map(key => [key, new Map()]))
 
     hasConflict(existing, candidate) {
-        if (candidate.Anilist_Id !== null && existing.Anilist_Id !== null && candidate.Anilist_Id !== existing.Anilist_Id) {
+        if (candidate.AnilistId !== null && existing.AnilistId !== null && candidate.AnilistId !== existing.AnilistId) {
             return true
         }
-        if (candidate.MyAnimeList_Id !== null && existing.MyAnimeList_Id !== null && candidate.MyAnimeList_Id !== existing.MyAnimeList_Id) {
+        if (candidate.MyAnimeListId !== null && existing.MyAnimeListId !== null && candidate.MyAnimeListId !== existing.MyAnimeListId) {
             return true
         }
         return false
@@ -626,29 +630,30 @@ export class MappingStore {
         }
 
         const scalarFields = [
-            'Anilist_Id',
-            'MyAnimeList_Id',
-            'AniDb_Id',
-            'Kitsu_Id',
-            'Tmdb_Id',
-            'Tvdb_Id',
-            'Imdb_Id',
-            'Simkl_Id',
-            'AnimePlanet_Id',
-            'AniSearch_Id',
-            'LiveChart_Id',
-            'AnimeNewsNetwork_Id',
-            'AnimeCountdown_Id',
-            'Annict_Id',
-            'Trakt_Id',
-            'Shoboi_Id',
-            'Notify_Id',
-            'Hikka_Id',
-            'Kaize_Id',
-            'Nautiljon_Id',
-            'SilverYasha_Id',
-            'Otakotaku_Id',
-            'Letterboxd_Id',
+            'AnilistId',
+            'MyAnimeListId',
+            'AniDbId',
+            'KitsuId',
+            'TmdbId',
+            'TvdbId',
+            'ImdbId',
+            'SimklId',
+            'AnimePlanetId',
+            'AniSearchId',
+            'LiveChartId',
+            'AnimeNewsNetworkId',
+            'AnimeCountdownId',
+            'AnnictId',
+            'TraktId',
+            'ShoboiId',
+            'NotifyId',
+            'HikkaId',
+            'KaizeId',
+            'NautiljonId',
+            'SilverYashaId',
+            'OtakotakuId',
+            'LetterboxdId',
+            'BangumiId',
             'Type'
         ]
 
@@ -658,11 +663,11 @@ export class MappingStore {
             }
         }
 
-        if (target.Tvdb_Season === null && candidate.Tvdb_Season !== null && candidate.Tvdb_Season !== undefined) {
-            target.Tvdb_Season = candidate.Tvdb_Season
+        if (target.TvdbSeason === null && candidate.TvdbSeason !== null && candidate.TvdbSeason !== undefined) {
+            target.TvdbSeason = candidate.TvdbSeason
         }
-        if (target.Tmdb_Season === null && candidate.Tmdb_Season !== null && candidate.Tmdb_Season !== undefined) {
-            target.Tmdb_Season = candidate.Tmdb_Season
+        if (target.TmdbSeason === null && candidate.TmdbSeason !== null && candidate.TmdbSeason !== undefined) {
+            target.TmdbSeason = candidate.TmdbSeason
         }
 
         if (candidate._meta) {
@@ -679,7 +684,7 @@ export class MappingStore {
 
     /**
      * Merges stranded conflict-free records that share any ID in UNIQUE_ID_KEYS
-     * (e.g. a row bridged via Kitsu_Id, AniDb_Id, Hikka_Id, etc. in a later source).
+     * (e.g. a row bridged via KitsuId, AniDbId, HikkaId, etc. in a later source).
      */
     consolidate() {
         const countFields = rec => {
@@ -790,18 +795,18 @@ function parseAnibridgeEntry(topKey, subMap) {
         const prefix = parts[0]
 
         if (prefix === 'anilist') {
-            if (candidate.Anilist_Id === null) candidate.Anilist_Id = toPositiveInt(parts[1])
+            if (candidate.AnilistId === null) candidate.AnilistId = toPositiveInt(parts[1])
         } else if (prefix === 'mal') {
-            if (candidate.MyAnimeList_Id === null) candidate.MyAnimeList_Id = toPositiveInt(parts[1])
+            if (candidate.MyAnimeListId === null) candidate.MyAnimeListId = toPositiveInt(parts[1])
         } else if (prefix === 'anidb') {
             // Prioritize :R over :S/:O if multiple exist
             const id = toPositiveInt(parts[1])
             const kind = parts[2]
-            if (id !== null && (candidate.AniDb_Id === null || kind === 'R')) {
-                candidate.AniDb_Id = id
+            if (id !== null && (candidate.AniDbId === null || kind === 'R')) {
+                candidate.AniDbId = id
             }
         } else if (prefix === 'imdb_movie') {
-            if (candidate.Imdb_Id === null) candidate.Imdb_Id = toNonEmptyString(parts[1])
+            if (candidate.ImdbId === null) candidate.ImdbId = toNonEmptyString(parts[1])
         } else if (prefix === 'tmdb_movie') {
             const id = toPositiveInt(parts[1])
             if (id !== null && candidate._meta.tmdbMovieId === null) {
@@ -847,10 +852,10 @@ function parseAnibridgeEntry(topKey, subMap) {
         }
     }
 
-    candidate.Tmdb_Season = buildOrderedAnibridgeSegments(tmdbRangeEntries)
-    candidate.Tvdb_Season = buildOrderedAnibridgeSegments(tvdbRangeEntries)
-    candidate.Tmdb_Id = candidate._meta.tmdbShowId ?? candidate._meta.tmdbMovieId
-    candidate.Tvdb_Id = candidate._meta.tvdbShowId ?? candidate._meta.tvdbMovieId
+    candidate.TmdbSeason = buildOrderedAnibridgeSegments(tmdbRangeEntries)
+    candidate.TvdbSeason = buildOrderedAnibridgeSegments(tvdbRangeEntries)
+    candidate.TmdbId = candidate._meta.tmdbShowId ?? candidate._meta.tmdbMovieId
+    candidate.TvdbId = candidate._meta.tvdbShowId ?? candidate._meta.tvdbMovieId
 
     return candidate
 }
@@ -883,10 +888,10 @@ export function processAnibridgeMappings(store, anibridgeData) {
 
     for (const key of anidbKeys) {
         const candidate = parseAnibridgeEntry(key, anibridgeData[key])
-        // Only merge/create if it has anilist or mal, or its AniDb_Id is not yet claimed
-        if (candidate.Anilist_Id !== null || candidate.MyAnimeList_Id !== null) {
+        // Only merge/create if it has anilist or mal, or its AniDbId is not yet claimed
+        if (candidate.AnilistId !== null || candidate.MyAnimeListId !== null) {
             store.merge(candidate)
-        } else if (candidate.AniDb_Id !== null && !store.indexes.get('AniDb_Id').has(candidate.AniDb_Id)) {
+        } else if (candidate.AniDbId !== null && !store.indexes.get('AniDbId').has(candidate.AniDbId)) {
             store.merge(candidate)
         }
     }
@@ -981,31 +986,31 @@ export function processFribbMappings(store, fribbList) {
     for (let i = 0; i < fribbList.length; i++) {
         const item = fribbList[i]
         const candidate = createEmptyRecord()
-        candidate.Anilist_Id = toPositiveInt(item.anilist_id)
-        candidate.MyAnimeList_Id = toPositiveInt(item.mal_id)
-        candidate.AniDb_Id = toPositiveInt(item.anidb_id)
-        candidate.Kitsu_Id = toPositiveInt(item.kitsu_id)
-        candidate.Tmdb_Id = extractFribbTmdbId(item)
-        candidate.Tvdb_Id = toPositiveInt(item.tvdb_id)
-        candidate.Imdb_Id = extractFribbImdbId(item)
-        candidate.Simkl_Id = toPositiveInt(item.simkl_id)
-        candidate.AnimePlanet_Id = toNonEmptyString(item['anime-planet_id'])
-        candidate.AniSearch_Id = toPositiveInt(item.anisearch_id)
-        candidate.LiveChart_Id = toPositiveInt(item.livechart_id)
-        candidate.AnimeNewsNetwork_Id = toPositiveInt(item.animenewsnetwork_id)
-        candidate.AnimeCountdown_Id = toPositiveInt(item.animecountdown_id)
+        candidate.AnilistId = toPositiveInt(item.anilist_id)
+        candidate.MyAnimeListId = toPositiveInt(item.mal_id)
+        candidate.AniDbId = toPositiveInt(item.anidb_id)
+        candidate.KitsuId = toPositiveInt(item.kitsu_id)
+        candidate.TmdbId = extractFribbTmdbId(item)
+        candidate.TvdbId = toPositiveInt(item.tvdb_id)
+        candidate.ImdbId = extractFribbImdbId(item)
+        candidate.SimklId = toPositiveInt(item.simkl_id)
+        candidate.AnimePlanetId = toNonEmptyString(item['anime-planet_id'])
+        candidate.AniSearchId = toPositiveInt(item.anisearch_id)
+        candidate.LiveChartId = toPositiveInt(item.livechart_id)
+        candidate.AnimeNewsNetworkId = toPositiveInt(item.animenewsnetwork_id)
+        candidate.AnimeCountdownId = toPositiveInt(item.animecountdown_id)
         candidate.Type = normalizeType(item.type)
-        candidate.Tvdb_Season = tvdbSeasonByIndex.get(i) ?? null
-        candidate.Tmdb_Season = tmdbSeasonByIndex.get(i) ?? null
+        candidate.TvdbSeason = tvdbSeasonByIndex.get(i) ?? null
+        candidate.TmdbSeason = tmdbSeasonByIndex.get(i) ?? null
 
         if (item.themoviedb_id?.movie !== undefined) {
-            candidate._meta.tmdbMovieId = candidate.Tmdb_Id
+            candidate._meta.tmdbMovieId = candidate.TmdbId
         } else if (item.themoviedb_id?.tv !== undefined) {
-            candidate._meta.tmdbShowId = candidate.Tmdb_Id
+            candidate._meta.tmdbShowId = candidate.TmdbId
         }
 
         const hasAnyId = UNIQUE_ID_KEYS.some(k => candidate[k] !== null) ||
-            candidate.Tmdb_Id !== null || candidate.Tvdb_Id !== null || candidate.Imdb_Id !== null
+            candidate.TmdbId !== null || candidate.TvdbId !== null || candidate.ImdbId !== null
         if (!hasAnyId) continue
 
         store.merge(candidate)
@@ -1015,38 +1020,38 @@ export function processFribbMappings(store, fribbList) {
 export function processAnimeApiMappings(store, apiList) {
     for (const item of apiList) {
         const candidate = createEmptyRecord()
-        candidate.Anilist_Id = toPositiveInt(item.anilist)
-        candidate.MyAnimeList_Id = toPositiveInt(item.myanimelist)
-        candidate.AniDb_Id = toPositiveInt(item.anidb)
-        candidate.Kitsu_Id = toPositiveInt(item.kitsu)
-        candidate.Tmdb_Id = toPositiveInt(item.themoviedb)
-        candidate.Tvdb_Id = toPositiveInt(item.thetvdb)
-        candidate.Imdb_Id = toNonEmptyString(item.imdb)
-        candidate.Simkl_Id = toPositiveInt(item.simkl)
-        candidate.AnimePlanet_Id = toNonEmptyString(item.animeplanet)
-        candidate.AniSearch_Id = toPositiveInt(item.anisearch)
-        candidate.LiveChart_Id = toPositiveInt(item.livechart)
-        candidate.AnimeNewsNetwork_Id = toPositiveInt(item.animenewsnetwork)
-        candidate.Annict_Id = toPositiveInt(item.annict)
-        candidate.Trakt_Id = toPositiveInt(item.trakt)
-        candidate.Shoboi_Id = toPositiveInt(item.shoboi)
-        candidate.Notify_Id = toNonEmptyString(item.notify)
-        candidate.Hikka_Id = toNonEmptyString(item.hikka)
-        candidate.Kaize_Id = toPositiveInt(item.kaize_id)
-        candidate.Nautiljon_Id = toPositiveInt(item.nautiljon_id)
-        candidate.SilverYasha_Id = toPositiveInt(item.silveryasha)
-        candidate.Otakotaku_Id = toPositiveInt(item.otakotaku)
-        candidate.Letterboxd_Id = toPositiveInt(item.letterboxd_uid)
+        candidate.AnilistId = toPositiveInt(item.anilist)
+        candidate.MyAnimeListId = toPositiveInt(item.myanimelist)
+        candidate.AniDbId = toPositiveInt(item.anidb)
+        candidate.KitsuId = toPositiveInt(item.kitsu)
+        candidate.TmdbId = toPositiveInt(item.themoviedb)
+        candidate.TvdbId = toPositiveInt(item.thetvdb)
+        candidate.ImdbId = toNonEmptyString(item.imdb)
+        candidate.SimklId = toPositiveInt(item.simkl)
+        candidate.AnimePlanetId = toNonEmptyString(item.animeplanet)
+        candidate.AniSearchId = toPositiveInt(item.anisearch)
+        candidate.LiveChartId = toPositiveInt(item.livechart)
+        candidate.AnimeNewsNetworkId = toPositiveInt(item.animenewsnetwork)
+        candidate.AnnictId = toPositiveInt(item.annict)
+        candidate.TraktId = toPositiveInt(item.trakt)
+        candidate.ShoboiId = toPositiveInt(item.shoboi)
+        candidate.NotifyId = toNonEmptyString(item.notify)
+        candidate.HikkaId = toNonEmptyString(item.hikka)
+        candidate.KaizeId = toPositiveInt(item.kaize_id)
+        candidate.NautiljonId = toPositiveInt(item.nautiljon_id)
+        candidate.SilverYashaId = toPositiveInt(item.silveryasha)
+        candidate.OtakotakuId = toPositiveInt(item.otakotaku)
+        candidate.LetterboxdId = toPositiveInt(item.letterboxd_uid)
 
         if (item.themoviedb_type === 'movie') {
-            candidate._meta.tmdbMovieId = candidate.Tmdb_Id
+            candidate._meta.tmdbMovieId = candidate.TmdbId
         } else if (item.themoviedb_type === 'tv') {
-            candidate._meta.tmdbShowId = candidate.Tmdb_Id
+            candidate._meta.tmdbShowId = candidate.TmdbId
         }
 
         const hasAnyId = UNIQUE_ID_KEYS.some(k => candidate[k] !== null) ||
-            candidate.Tmdb_Id !== null || candidate.Tvdb_Id !== null || candidate.Imdb_Id !== null ||
-            candidate.Trakt_Id !== null || candidate.Shoboi_Id !== null
+            candidate.TmdbId !== null || candidate.TvdbId !== null || candidate.ImdbId !== null ||
+            candidate.TraktId !== null || candidate.ShoboiId !== null
         if (!hasAnyId) continue
 
         store.merge(candidate)
@@ -1058,14 +1063,79 @@ export function processArmMappings(store, armList) {
 
     for (const item of armList) {
         const candidate = createEmptyRecord()
-        candidate.Anilist_Id = toPositiveInt(item.anilist_id)
-        candidate.MyAnimeList_Id = toPositiveInt(item.mal_id)
-        candidate.Annict_Id = toPositiveInt(item.annict_id)
-        candidate.Shoboi_Id = toPositiveInt(item.syobocal_tid)
+        candidate.AnilistId = toPositiveInt(item.anilist_id)
+        candidate.MyAnimeListId = toPositiveInt(item.mal_id)
+        candidate.AnnictId = toPositiveInt(item.annict_id)
+        candidate.ShoboiId = toPositiveInt(item.syobocal_tid)
 
-        if (candidate.Anilist_Id === null && candidate.MyAnimeList_Id === null) continue
+        if (candidate.AnilistId === null && candidate.MyAnimeListId === null) continue
 
-        store.merge(candidate, { matchKeys: ['Anilist_Id', 'MyAnimeList_Id'] })
+        store.merge(candidate, { matchKeys: ['AnilistId', 'MyAnimeListId'] })
+    }
+}
+
+export function processKometaMappings(store, kometaData) {
+    if (!kometaData || typeof kometaData !== 'object') return
+
+    for (const [anidbStr, item] of Object.entries(kometaData)) {
+        if (!item || typeof item !== 'object') continue
+        const candidate = createEmptyRecord()
+        candidate.AniDbId = toPositiveInt(anidbStr)
+        candidate.AnilistId = toPositiveInt(item.anilist_id)
+        candidate.MyAnimeListId = toPositiveInt(item.mal_id)
+        candidate.TvdbId = toPositiveInt(item.tvdb_id)
+        candidate.ImdbId = toNonEmptyString(item.imdb_id)
+
+        if (candidate.AniDbId === null && candidate.AnilistId === null && candidate.MyAnimeListId === null) continue
+
+        store.merge(candidate, {
+            matchKeys: ['AnilistId', 'MyAnimeListId', 'AniDbId'],
+            createIfMissing: false
+        })
+    }
+}
+
+export function processBangumiDataMappings(store, bangumiData) {
+    const items = Array.isArray(bangumiData?.items) ? bangumiData.items : null
+    if (!items) return
+
+    for (const item of items) {
+        if (!item || !Array.isArray(item.sites)) continue
+        const candidate = createEmptyRecord()
+        for (const siteEntry of item.sites) {
+            if (!siteEntry || !siteEntry.site) continue
+            if (siteEntry.site === 'bangumi') {
+                candidate.BangumiId = toPositiveInt(siteEntry.id)
+            } else if (siteEntry.site === 'aniList') {
+                candidate.AnilistId = toPositiveInt(siteEntry.id)
+            } else if (siteEntry.site === 'mal') {
+                candidate.MyAnimeListId = toPositiveInt(siteEntry.id)
+            } else if (siteEntry.site === 'anidb') {
+                candidate.AniDbId = toPositiveInt(siteEntry.id)
+            } else if (siteEntry.site === 'tmdb' && typeof siteEntry.id === 'string') {
+                const match = siteEntry.id.match(/^(tv|movie)\/(\d+)$/)
+                if (match) {
+                    const num = toPositiveInt(match[2])
+                    if (num !== null) {
+                        candidate.TmdbId = num
+                        if (match[1] === 'tv') candidate._meta.tmdbShowId = num
+                        else candidate._meta.tmdbMovieId = num
+                    }
+                }
+            }
+        }
+
+        if (
+            candidate.AnilistId === null &&
+            candidate.MyAnimeListId === null &&
+            candidate.AniDbId === null &&
+            candidate.BangumiId === null
+        ) continue
+
+        store.merge(candidate, {
+            matchKeys: ['AnilistId', 'MyAnimeListId', 'AniDbId', 'BangumiId'],
+            createIfMissing: false
+        })
     }
 }
 
@@ -1104,8 +1174,8 @@ async function loadExistingMappings(filePath = MAPPINGS_PATH) {
         if (!normalizedType) continue
         const cachedItem = {
             type: normalizedType,
-            al: entry.Anilist_Id ?? null,
-            mal: entry.MyAnimeList_Id ?? null
+            al: entry.AnilistId ?? null,
+            mal: entry.MyAnimeListId ?? null
         }
         for (const key of UNIQUE_ID_KEYS) {
             const val = entry[key]
@@ -1148,8 +1218,8 @@ function applyCachedTypes(entries, cachedTypeIndexes) {
             const candidates = cachedTypeIndexes.get(key)?.get(val)
             if (!candidates) continue
             const match = candidates.find(c => {
-                if (entry.Anilist_Id !== null && c.al !== null && entry.Anilist_Id !== c.al) return false
-                if (entry.MyAnimeList_Id !== null && c.mal !== null && entry.MyAnimeList_Id !== c.mal) return false
+                if (entry.AnilistId !== null && c.al !== null && entry.AnilistId !== c.al) return false
+                if (entry.MyAnimeListId !== null && c.mal !== null && entry.MyAnimeListId !== c.mal) return false
                 return true
             })
             if (match) {
@@ -1389,44 +1459,45 @@ export function finalizeEntries(rawEntries) {
         const isMovie = type === 'Movie'
 
         const tmdbId = isMovie
-            ? (entry._meta.tmdbMovieId ?? entry.Tmdb_Id ?? entry._meta.tmdbShowId ?? null)
-            : (entry._meta.tmdbShowId ?? entry.Tmdb_Id ?? entry._meta.tmdbMovieId ?? null)
+            ? (entry._meta.tmdbMovieId ?? entry.TmdbId ?? entry._meta.tmdbShowId ?? null)
+            : (entry._meta.tmdbShowId ?? entry.TmdbId ?? entry._meta.tmdbMovieId ?? null)
 
         const tvdbId = isMovie
-            ? (entry._meta.tvdbMovieId ?? entry.Tvdb_Id ?? entry._meta.tvdbShowId ?? null)
-            : (entry._meta.tvdbShowId ?? entry.Tvdb_Id ?? entry._meta.tvdbMovieId ?? null)
+            ? (entry._meta.tvdbMovieId ?? entry.TvdbId ?? entry._meta.tvdbShowId ?? null)
+            : (entry._meta.tvdbShowId ?? entry.TvdbId ?? entry._meta.tvdbMovieId ?? null)
 
         const out = {
             Id: 0,
-            Anilist_Id: entry.Anilist_Id,
-            MyAnimeList_Id: entry.MyAnimeList_Id,
-            AniDb_Id: entry.AniDb_Id,
-            Kitsu_Id: entry.Kitsu_Id,
-            Tmdb_Id: tmdbId,
-            Tvdb_Id: tvdbId,
-            Imdb_Id: entry.Imdb_Id,
-            Simkl_Id: entry.Simkl_Id,
-            AnimePlanet_Id: entry.AnimePlanet_Id,
-            AniSearch_Id: entry.AniSearch_Id,
-            LiveChart_Id: entry.LiveChart_Id,
-            AnimeNewsNetwork_Id: entry.AnimeNewsNetwork_Id,
-            AnimeCountdown_Id: entry.AnimeCountdown_Id,
-            Annict_Id: entry.Annict_Id,
-            Trakt_Id: entry.Trakt_Id,
-            Shoboi_Id: entry.Shoboi_Id,
-            Notify_Id: entry.Notify_Id,
-            Hikka_Id: entry.Hikka_Id,
-            Kaize_Id: entry.Kaize_Id,
-            Nautiljon_Id: entry.Nautiljon_Id,
-            SilverYasha_Id: entry.SilverYasha_Id,
-            Otakotaku_Id: entry.Otakotaku_Id,
-            Letterboxd_Id: entry.Letterboxd_Id,
+            AnilistId: entry.AnilistId,
+            MyAnimeListId: entry.MyAnimeListId,
+            AniDbId: entry.AniDbId,
+            KitsuId: entry.KitsuId,
+            TmdbId: tmdbId,
+            TvdbId: tvdbId,
+            ImdbId: entry.ImdbId,
+            SimklId: entry.SimklId,
+            AnimePlanetId: entry.AnimePlanetId,
+            AniSearchId: entry.AniSearchId,
+            LiveChartId: entry.LiveChartId,
+            AnimeNewsNetworkId: entry.AnimeNewsNetworkId,
+            AnimeCountdownId: entry.AnimeCountdownId,
+            AnnictId: entry.AnnictId,
+            TraktId: entry.TraktId,
+            ShoboiId: entry.ShoboiId,
+            NotifyId: entry.NotifyId,
+            HikkaId: entry.HikkaId,
+            KaizeId: entry.KaizeId,
+            NautiljonId: entry.NautiljonId,
+            SilverYashaId: entry.SilverYashaId,
+            OtakotakuId: entry.OtakotakuId,
+            LetterboxdId: entry.LetterboxdId,
+            BangumiId: entry.BangumiId,
             Type: type
         }
 
         if (!isMovie) {
-            out.Tvdb_Season = Array.isArray(entry.Tvdb_Season) && entry.Tvdb_Season.length > 0 ? entry.Tvdb_Season : null
-            out.Tmdb_Season = Array.isArray(entry.Tmdb_Season) && entry.Tmdb_Season.length > 0 ? entry.Tmdb_Season : null
+            out.TvdbSeason = Array.isArray(entry.TvdbSeason) && entry.TvdbSeason.length > 0 ? entry.TvdbSeason : null
+            out.TmdbSeason = Array.isArray(entry.TmdbSeason) && entry.TmdbSeason.length > 0 ? entry.TmdbSeason : null
         }
 
         return out
@@ -1439,29 +1510,30 @@ export function finalizeEntries(rawEntries) {
     }
 
     cleaned.sort((a, b) =>
-        numCmp(a.Anilist_Id, b.Anilist_Id) ||
-        numCmp(a.MyAnimeList_Id, b.MyAnimeList_Id) ||
-        numCmp(a.AniDb_Id, b.AniDb_Id) ||
-        numCmp(a.Kitsu_Id, b.Kitsu_Id) ||
-        numCmp(a.Tmdb_Id, b.Tmdb_Id) ||
-        numCmp(a.Tvdb_Id, b.Tvdb_Id) ||
-        numCmp(a.Simkl_Id, b.Simkl_Id) ||
-        numCmp(a.AniSearch_Id, b.AniSearch_Id) ||
-        numCmp(a.LiveChart_Id, b.LiveChart_Id) ||
-        numCmp(a.AnimeNewsNetwork_Id, b.AnimeNewsNetwork_Id) ||
-        numCmp(a.AnimeCountdown_Id, b.AnimeCountdown_Id) ||
-        numCmp(a.Annict_Id, b.Annict_Id) ||
-        numCmp(a.Trakt_Id, b.Trakt_Id) ||
-        numCmp(a.Shoboi_Id, b.Shoboi_Id) ||
-        numCmp(a.Kaize_Id, b.Kaize_Id) ||
-        numCmp(a.Nautiljon_Id, b.Nautiljon_Id) ||
-        numCmp(a.SilverYasha_Id, b.SilverYasha_Id) ||
-        numCmp(a.Otakotaku_Id, b.Otakotaku_Id) ||
-        numCmp(a.Letterboxd_Id, b.Letterboxd_Id) ||
-        (a.AnimePlanet_Id ?? '').localeCompare(b.AnimePlanet_Id ?? '') ||
-        (a.Notify_Id ?? '').localeCompare(b.Notify_Id ?? '') ||
-        (a.Hikka_Id ?? '').localeCompare(b.Hikka_Id ?? '') ||
-        (a.Imdb_Id ?? '').localeCompare(b.Imdb_Id ?? '')
+        numCmp(a.AnilistId, b.AnilistId) ||
+        numCmp(a.MyAnimeListId, b.MyAnimeListId) ||
+        numCmp(a.AniDbId, b.AniDbId) ||
+        numCmp(a.KitsuId, b.KitsuId) ||
+        numCmp(a.TmdbId, b.TmdbId) ||
+        numCmp(a.TvdbId, b.TvdbId) ||
+        numCmp(a.SimklId, b.SimklId) ||
+        numCmp(a.AniSearchId, b.AniSearchId) ||
+        numCmp(a.LiveChartId, b.LiveChartId) ||
+        numCmp(a.AnimeNewsNetworkId, b.AnimeNewsNetworkId) ||
+        numCmp(a.AnimeCountdownId, b.AnimeCountdownId) ||
+        numCmp(a.AnnictId, b.AnnictId) ||
+        numCmp(a.TraktId, b.TraktId) ||
+        numCmp(a.ShoboiId, b.ShoboiId) ||
+        numCmp(a.KaizeId, b.KaizeId) ||
+        numCmp(a.NautiljonId, b.NautiljonId) ||
+        numCmp(a.SilverYashaId, b.SilverYashaId) ||
+        numCmp(a.OtakotakuId, b.OtakotakuId) ||
+        numCmp(a.LetterboxdId, b.LetterboxdId) ||
+        numCmp(a.BangumiId, b.BangumiId) ||
+        (a.AnimePlanetId ?? '').localeCompare(b.AnimePlanetId ?? '') ||
+        (a.NotifyId ?? '').localeCompare(b.NotifyId ?? '') ||
+        (a.HikkaId ?? '').localeCompare(b.HikkaId ?? '') ||
+        (a.ImdbId ?? '').localeCompare(b.ImdbId ?? '')
     )
 
     for (let i = 0; i < cleaned.length; i++) {
@@ -1472,29 +1544,30 @@ export function finalizeEntries(rawEntries) {
 }
 
 const TRACK_ID_FIELDS = [
-    'Anilist_Id',
-    'MyAnimeList_Id',
-    'AniDb_Id',
-    'Kitsu_Id',
-    'Tmdb_Id',
-    'Tvdb_Id',
-    'Imdb_Id',
-    'Simkl_Id',
-    'AnimePlanet_Id',
-    'AniSearch_Id',
-    'LiveChart_Id',
-    'AnimeNewsNetwork_Id',
-    'AnimeCountdown_Id',
-    'Annict_Id',
-    'Trakt_Id',
-    'Shoboi_Id',
-    'Notify_Id',
-    'Hikka_Id',
-    'Kaize_Id',
-    'Nautiljon_Id',
-    'SilverYasha_Id',
-    'Otakotaku_Id',
-    'Letterboxd_Id'
+    'AnilistId',
+    'MyAnimeListId',
+    'AniDbId',
+    'KitsuId',
+    'TmdbId',
+    'TvdbId',
+    'ImdbId',
+    'SimklId',
+    'AnimePlanetId',
+    'AniSearchId',
+    'LiveChartId',
+    'AnimeNewsNetworkId',
+    'AnimeCountdownId',
+    'AnnictId',
+    'TraktId',
+    'ShoboiId',
+    'NotifyId',
+    'HikkaId',
+    'KaizeId',
+    'NautiljonId',
+    'SilverYashaId',
+    'OtakotakuId',
+    'LetterboxdId',
+    'BangumiId'
 ]
 
 export function compressIdRanges(ids) {
@@ -1530,8 +1603,8 @@ export function buildTracksStats(entries) {
         missingIdLists[field] = []
     }
 
-    entryCounts.Tvdb_Season = 0
-    entryCounts.Tmdb_Season = 0
+    entryCounts.TvdbSeason = 0
+    entryCounts.TmdbSeason = 0
     entryCounts.Type = {
         'Tv Show': 0,
         'Special': 0,
@@ -1544,12 +1617,12 @@ export function buildTracksStats(entries) {
     }
 
     missingCounts.Type = 0
-    missingCounts.Tvdb_Season = 0
-    missingCounts.Tmdb_Season = 0
+    missingCounts.TvdbSeason = 0
+    missingCounts.TmdbSeason = 0
 
     missingIdLists.Type = []
-    missingIdLists.Tvdb_Season = []
-    missingIdLists.Tmdb_Season = []
+    missingIdLists.TvdbSeason = []
+    missingIdLists.TmdbSeason = []
 
     for (const entry of entries) {
         for (const field of TRACK_ID_FIELDS) {
@@ -1572,18 +1645,18 @@ export function buildTracksStats(entries) {
         }
 
         if (entry.Type !== 'Movie') {
-            if (entry.Tvdb_Season !== null && entry.Tvdb_Season !== undefined) {
-                entryCounts.Tvdb_Season++
+            if (entry.TvdbSeason !== null && entry.TvdbSeason !== undefined) {
+                entryCounts.TvdbSeason++
             } else {
-                missingCounts.Tvdb_Season++
-                missingIdLists.Tvdb_Season.push(entry.Id)
+                missingCounts.TvdbSeason++
+                missingIdLists.TvdbSeason.push(entry.Id)
             }
 
-            if (entry.Tmdb_Season !== null && entry.Tmdb_Season !== undefined) {
-                entryCounts.Tmdb_Season++
+            if (entry.TmdbSeason !== null && entry.TmdbSeason !== undefined) {
+                entryCounts.TmdbSeason++
             } else {
-                missingCounts.Tmdb_Season++
-                missingIdLists.Tmdb_Season.push(entry.Id)
+                missingCounts.TmdbSeason++
+                missingIdLists.TmdbSeason.push(entry.Id)
             }
         }
     }
@@ -1595,8 +1668,8 @@ export function buildTracksStats(entries) {
 
     return {
         Entry: entryCounts,
-        Missing_Entry: missingCounts,
-        Missings_Id: missingsId
+        MissingEntry: missingCounts,
+        MissingsId: missingsId
     }
 }
 
@@ -1622,66 +1695,68 @@ function sortSeasonMap(seasonVal) {
 
 function canonicalizeEntryForCompare(entry) {
     const base = {
-        Anilist_Id: entry.Anilist_Id ?? null,
-        MyAnimeList_Id: entry.MyAnimeList_Id ?? null,
-        AniDb_Id: entry.AniDb_Id ?? null,
-        Kitsu_Id: entry.Kitsu_Id ?? null,
-        Tmdb_Id: entry.Tmdb_Id ?? null,
-        Tvdb_Id: entry.Tvdb_Id ?? null,
-        Imdb_Id: entry.Imdb_Id ?? null,
-        Simkl_Id: entry.Simkl_Id ?? null,
-        AnimePlanet_Id: entry.AnimePlanet_Id ?? null,
-        AniSearch_Id: entry.AniSearch_Id ?? null,
-        LiveChart_Id: entry.LiveChart_Id ?? null,
-        AnimeNewsNetwork_Id: entry.AnimeNewsNetwork_Id ?? null,
-        AnimeCountdown_Id: entry.AnimeCountdown_Id ?? null,
-        Annict_Id: entry.Annict_Id ?? null,
-        Trakt_Id: entry.Trakt_Id ?? null,
-        Shoboi_Id: entry.Shoboi_Id ?? null,
-        Notify_Id: entry.Notify_Id ?? null,
-        Hikka_Id: entry.Hikka_Id ?? null,
-        Kaize_Id: entry.Kaize_Id ?? null,
-        Nautiljon_Id: entry.Nautiljon_Id ?? null,
-        SilverYasha_Id: entry.SilverYasha_Id ?? null,
-        Otakotaku_Id: entry.Otakotaku_Id ?? null,
-        Letterboxd_Id: entry.Letterboxd_Id ?? null,
+        AnilistId: entry.AnilistId ?? null,
+        MyAnimeListId: entry.MyAnimeListId ?? null,
+        AniDbId: entry.AniDbId ?? null,
+        KitsuId: entry.KitsuId ?? null,
+        TmdbId: entry.TmdbId ?? null,
+        TvdbId: entry.TvdbId ?? null,
+        ImdbId: entry.ImdbId ?? null,
+        SimklId: entry.SimklId ?? null,
+        AnimePlanetId: entry.AnimePlanetId ?? null,
+        AniSearchId: entry.AniSearchId ?? null,
+        LiveChartId: entry.LiveChartId ?? null,
+        AnimeNewsNetworkId: entry.AnimeNewsNetworkId ?? null,
+        AnimeCountdownId: entry.AnimeCountdownId ?? null,
+        AnnictId: entry.AnnictId ?? null,
+        TraktId: entry.TraktId ?? null,
+        ShoboiId: entry.ShoboiId ?? null,
+        NotifyId: entry.NotifyId ?? null,
+        HikkaId: entry.HikkaId ?? null,
+        KaizeId: entry.KaizeId ?? null,
+        NautiljonId: entry.NautiljonId ?? null,
+        SilverYashaId: entry.SilverYashaId ?? null,
+        OtakotakuId: entry.OtakotakuId ?? null,
+        LetterboxdId: entry.LetterboxdId ?? null,
+        BangumiId: entry.BangumiId ?? null,
         Type: entry.Type ?? null
     }
 
-    if ('Tvdb_Season' in entry) {
-        base.Tvdb_Season = sortSeasonMap(entry.Tvdb_Season)
+    if ('TvdbSeason' in entry) {
+        base.TvdbSeason = sortSeasonMap(entry.TvdbSeason)
     }
-    if ('Tmdb_Season' in entry) {
-        base.Tmdb_Season = sortSeasonMap(entry.Tmdb_Season)
+    if ('TmdbSeason' in entry) {
+        base.TmdbSeason = sortSeasonMap(entry.TmdbSeason)
     }
 
     return base
 }
 
 const MATCH_WEIGHTS = [
-    ['Anilist_Id', 1000],
-    ['MyAnimeList_Id', 1000],
-    ['AniDb_Id', 100],
-    ['Kitsu_Id', 100],
-    ['Simkl_Id', 100],
-    ['AniSearch_Id', 100],
-    ['LiveChart_Id', 100],
-    ['AnimePlanet_Id', 100],
-    ['AnimeNewsNetwork_Id', 100],
-    ['AnimeCountdown_Id', 100],
-    ['Annict_Id', 100],
-    ['Notify_Id', 100],
-    ['Hikka_Id', 100],
-    ['Kaize_Id', 100],
-    ['Nautiljon_Id', 100],
-    ['SilverYasha_Id', 100],
-    ['Otakotaku_Id', 100],
-    ['Letterboxd_Id', 100],
-    ['Tmdb_Id', 20],
-    ['Tvdb_Id', 20],
-    ['Imdb_Id', 20],
-    ['Trakt_Id', 20],
-    ['Shoboi_Id', 20]
+    ['AnilistId', 1000],
+    ['MyAnimeListId', 1000],
+    ['AniDbId', 100],
+    ['KitsuId', 100],
+    ['SimklId', 100],
+    ['AniSearchId', 100],
+    ['LiveChartId', 100],
+    ['AnimePlanetId', 100],
+    ['AnimeNewsNetworkId', 100],
+    ['AnimeCountdownId', 100],
+    ['AnnictId', 100],
+    ['NotifyId', 100],
+    ['HikkaId', 100],
+    ['KaizeId', 100],
+    ['NautiljonId', 100],
+    ['SilverYashaId', 100],
+    ['OtakotakuId', 100],
+    ['LetterboxdId', 100],
+    ['BangumiId', 100],
+    ['TmdbId', 20],
+    ['TvdbId', 20],
+    ['ImdbId', 20],
+    ['TraktId', 20],
+    ['ShoboiId', 20]
 ]
 
 export function reconcileWithExisting(freshEntries, previousEntries) {
@@ -1752,10 +1827,10 @@ export function reconcileWithExisting(freshEntries, previousEntries) {
         }
 
         const hasIdConflict = (oldEntry, newEntry) => {
-            if (newEntry.Anilist_Id !== null && oldEntry.Anilist_Id != null && newEntry.Anilist_Id !== oldEntry.Anilist_Id) {
+            if (newEntry.AnilistId !== null && oldEntry.AnilistId != null && newEntry.AnilistId !== oldEntry.AnilistId) {
                 return true
             }
-            if (newEntry.MyAnimeList_Id !== null && oldEntry.MyAnimeList_Id != null && newEntry.MyAnimeList_Id !== oldEntry.MyAnimeList_Id) {
+            if (newEntry.MyAnimeListId !== null && oldEntry.MyAnimeListId != null && newEntry.MyAnimeListId !== oldEntry.MyAnimeListId) {
                 return true
             }
             return false
@@ -1862,11 +1937,19 @@ export async function runMappingsWorker() {
     ])
     console.log(`Loaded ${previousEntries.length} existing entries for cache & comparison.`)
 
-    const [anibridgeData, fribbData, animeApiData, armData, animapData, xmlText, ongoingSubData] = await Promise.all([
+    const [anibridgeData, fribbData, animeApiData, armData, kometaData, bangumiData, animapData, xmlText, ongoingSubData] = await Promise.all([
         fetchSourceJson('AniBridge', SOURCES.anibridge),
         fetchSourceJson('Fribb anime-lists', SOURCES.fribb),
         fetchSourceJson('AnimeAPI', SOURCES.animeapi),
         fetchSourceJson('ARM', SOURCES.arm),
+        fetchSourceJson('Kometa Anime-IDs', SOURCES.kometa).catch(err => {
+            console.warn(`Kometa Anime-IDs unavailable (${err.message}); skipping Kometa backfill.`)
+            return null
+        }),
+        fetchSourceJson('bangumi-data', SOURCES.bangumiData).catch(err => {
+            console.warn(`bangumi-data unavailable (${err.message}); skipping Bangumi backfill.`)
+            return null
+        }),
         fetchSourceJson('animap', SOURCES.animap).catch(err => {
             console.warn(`animap unavailable (${err.message}); falling back to AniBridge/Fribb season order.`)
             return null
@@ -1901,6 +1984,12 @@ export async function runMappingsWorker() {
     processArmMappings(store, armData)
     console.log(`Entries after ARM: ${store.entries.length}`)
 
+    console.log('Step 4b: Merging Kometa Anime-IDs (filling missing existing IDs only)...')
+    processKometaMappings(store, kometaData)
+
+    console.log('Step 4c: Merging bangumi-data (BangumiId & missing existing IDs only)...')
+    processBangumiDataMappings(store, bangumiData)
+
     const mergedExtras = store.consolidate()
     console.log(`Consolidated ${mergedExtras} conflict-free duplicate rows across all unique IDs. Total entries: ${store.entries.length}`)
 
@@ -1909,15 +1998,15 @@ export async function runMappingsWorker() {
 
     const anilistNeeded = [...new Set(
         store.entries
-            .filter(e => e.Type === null && e.Anilist_Id !== null)
-            .map(e => e.Anilist_Id)
+            .filter(e => e.Type === null && e.AnilistId !== null)
+            .map(e => e.AnilistId)
     )]
 
     if (anilistNeeded.length > 0) {
         const anilistFormats = await fetchAnilistFormats(anilistNeeded)
         for (const entry of store.entries) {
-            if (entry.Type === null && entry.Anilist_Id !== null) {
-                const found = anilistFormats.get(entry.Anilist_Id)
+            if (entry.Type === null && entry.AnilistId !== null) {
+                const found = anilistFormats.get(entry.AnilistId)
                 if (found) entry.Type = found
             }
         }
@@ -1927,16 +2016,16 @@ export async function runMappingsWorker() {
 
     const malNeeded = [...new Set(
         store.entries
-            .filter(e => e.Type === null && e.MyAnimeList_Id !== null)
-            .map(e => e.MyAnimeList_Id)
+            .filter(e => e.Type === null && e.MyAnimeListId !== null)
+            .map(e => e.MyAnimeListId)
     )]
 
     if (malNeeded.length > 0) {
         const malToken = process.env.MYANIMELIST_TOKEN?.trim()
         const malFormats = await fetchMalFormats(malNeeded, malToken)
         for (const entry of store.entries) {
-            if (entry.Type === null && entry.MyAnimeList_Id !== null) {
-                const found = malFormats.get(entry.MyAnimeList_Id)
+            if (entry.Type === null && entry.MyAnimeListId !== null) {
+                const found = malFormats.get(entry.MyAnimeListId)
                 if (found) entry.Type = found
             }
         }
@@ -1944,7 +2033,7 @@ export async function runMappingsWorker() {
         console.log('No MyAnimeList format lookups needed.')
     }
 
-    console.log('Step 5: Applying ordered Tvdb_Season / Tmdb_Season segments...')
+    console.log('Step 5: Applying ordered TvdbSeason / TmdbSeason segments...')
     applyOrderedSeasonSegments(store.entries, animapData, xmlText)
 
     const freshEntries = finalizeEntries(store.entries)
@@ -1966,7 +2055,7 @@ export async function runMappingsWorker() {
 
     if (tracksChanged) {
         fs.writeFileSync(TRACKS_PATH, JSON.stringify(tracks, null, 2))
-        console.log(`Saved tracking report to ${TRACKS_PATH} (Total: ${tracks.Entry.Total}, AniList: ${tracks.Entry.Anilist_Id}).`)
+        console.log(`Saved tracking report to ${TRACKS_PATH} (Total: ${tracks.Entry.Total}, AniList: ${tracks.Entry.AnilistId}).`)
     } else {
         console.log('No changes detected in tracks. Skipping write to data/tracks.json.')
     }

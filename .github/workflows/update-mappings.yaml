@@ -89,7 +89,7 @@ jobs:
               if (!data && fs.existsSync("./data/tracks.json")) {
                 data = JSON.parse(fs.readFileSync("./data/tracks.json", "utf8"));
               }
-              if (data) console.log(JSON.stringify({ Entry: data.Entry, Missing_Entry: data.Missing_Entry }, null, 2));
+              if (data) console.log(JSON.stringify({ Entry: data.Entry, MissingEntry: data.MissingEntry }, null, 2));
             })();
           '
         env:
