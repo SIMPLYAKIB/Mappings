@@ -46,8 +46,6 @@ jobs:
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
 
-          git rm -f --ignore-unmatch './data/totalentry.json'
-
           if [ ! -f ./data/mappings.json ] && [ ! -f ./data/tracks.json ]; then
             echo "No output files found, skipping commit."
             exit 0
