@@ -1,5 +1,12 @@
 # Mappings
 
+> [!WARNING]
+> # 🚧 UNDER MAINTENANCE 🚧
+> **This repository is currently under maintenance.** Some features, files, or APIs may be temporarily broken or unavailable. Please check back later.
+
+![Maintenance](https://img.shields.io/badge/Status-Under%20Maintenance-orange?style=for-the-badge&logo=github)
+
+
 A clean, automated anime ID and season mapping JSON dataset created and maintained by **SIMPLYAKIB**.
 
 It combines multiple upstream anime mapping databases in priority order, fills missing fields step-by-step, resolves missing anime types via AniList and MyAnimeList APIs with full local caching, and saves the unified dataset to `data/mappings.json` along with tracking stats and missing IDs in `data/tracks.json`.
